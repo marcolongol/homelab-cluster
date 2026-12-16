@@ -2,9 +2,12 @@ kind: StorageClass
 apiVersion: storage.k8s.io/v1
 metadata:
   name: nfs-csi
+  annotations:
+    # Parameters are immutable; let Flux recreate the class when they change.
+    kustomize.toolkit.fluxcd.io/force: Enabled
 allowVolumeExpansion: true
 parameters:
-  server: ${CONFIG_NAS_IP_ADDRESS}
+  server: nas.${SECRET_DOMAIN}
   share: ${CONFIG_NAS_k8s_SHARE}/Volumes
   subDir: ${CONFIG_NAS_k8s_SUBDIR}
   mountPermissions: "775"

@@ -121,7 +121,7 @@ spec:
       nas:
         enabled: true
         type: nfs
-        server: ${CONFIG_NAS_IP_ADDRESS}
+        server: nas.${SECRET_DOMAIN}
         path: "${CONFIG_NAS_DEFAULT_SHARE}/Apps/Paperless"
         advancedMounts:
           paperless:
