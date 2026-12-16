@@ -6,5 +6,3 @@ resources:
   - ./firewall.yaml
   - ./adguard.yaml
   - ./synology.yaml
-  - ./ldap.yaml
-  - ./ftp.yaml
