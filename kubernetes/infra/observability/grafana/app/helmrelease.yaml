@@ -23,6 +23,8 @@ spec:
     remediation:
       retries: 3
   values:
+    deploymentStrategy:
+      type: Recreate
     persistence:
       enabled: true
       size: 1Gi
