@@ -1,0 +1,38 @@
+---
+# Envoy asks Authelia about every request to the route before forwarding it: Authelia
+# answers 200 (go ahead, with the Remote-* headers), or redirects to its login portal.
+# Replaces the nginx auth-url / auth-signin / auth-response-headers annotations.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: ${APP}-authelia
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ${APP}
+  extAuth:
+    # Client headers Authelia needs (client IP, session cookie, credentials, scheme); envoy sends
+    # only Host, Method, Path, Content-Length and Authorization by default
+    headersToExtAuth:
+      # The real client IP, for Authelia's logs and its brute-force protection
+      - x-forwarded-for
+      - accept
+      - cookie
+      - authorization
+      - proxy-authorization
+      - x-forwarded-proto
+    failOpen: false
+    http:
+      backendRefs:
+        - name: authelia
+          namespace: authelia
+          port: 9091
+      path: /api/authz/ext-authz/
+      # Identity headers Authelia returns, passed on to the app
+      headersToBackend:
+        - Remote-User
+        - Remote-Groups
+        - Remote-Name
+        - Remote-Email

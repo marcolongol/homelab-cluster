@@ -1,0 +1,8 @@
+---
+# Puts an app's HTTPRoute (named ${APP}) behind the Authelia login.
+# Add `- ../../../../components/authelia` to the app's Flux Kustomization `components`.
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - ./securitypolicy.yaml
