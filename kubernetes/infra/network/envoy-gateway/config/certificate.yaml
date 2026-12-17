@@ -1,0 +1,22 @@
+---
+# Wildcard certificate for the gateways. A Gateway can only read Secrets in its own
+# namespace, so it gets its own copy here instead of the one in cert-manager.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: "${SECRET_DOMAIN/./-}-production"
+spec:
+  secretName: "${SECRET_DOMAIN/./-}-production-tls"
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+  commonName: "${SECRET_DOMAIN}"
+  dnsNames:
+    - "${SECRET_DOMAIN}"
+    - "*.${SECRET_DOMAIN}"
+  privateKey:
+    algorithm: ECDSA
+  usages:
+    - digital signature
+    - server auth
