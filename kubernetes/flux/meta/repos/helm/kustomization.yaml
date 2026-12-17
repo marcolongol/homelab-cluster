@@ -9,7 +9,6 @@ resources:
   - ./cloudnative-pg.yaml
   - ./cnpg-grafana.yaml
   - ./csi-driver-nfs.yaml
-  - ./external-dns.yaml
   - ./gitea.yaml
   - ./grafana.yaml
   - ./ingress-nginx.yaml
