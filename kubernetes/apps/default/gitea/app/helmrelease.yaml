@@ -88,6 +88,10 @@ spec:
           enabled: false
     valkey-cluster:
       enabled: false
+    # RWO Mayastor volume: a surge pod on another node can't attach it, so stop the old pod first
+    strategy:
+      type: Recreate
+      rollingUpdate: null
     persistence:
       enabled: true
       create: false
