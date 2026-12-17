@@ -11,7 +11,6 @@ resources:
   - ./nexus/ks.yaml
   # - ./minecraft/ks.yaml
   - ./paperless/ks.yaml
-  - ./prefect/ks.yaml
   - ./gitea/ks.yaml
   - ./orcaslicer/ks.yaml
   - ./freecad/ks.yaml

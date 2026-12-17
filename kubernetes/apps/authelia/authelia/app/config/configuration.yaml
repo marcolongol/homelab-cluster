@@ -101,16 +101,6 @@ access_control:
       subject:
         - "group:paperless_users"
     - domain:
-        - "prefect.${SECRET_DOMAIN}"
-      policy: bypass
-      resources:
-        - "^/api/.*$"
-    - domain:
-        - "prefect.${SECRET_DOMAIN}"
-      policy: two_factor
-      subject:
-        - "group:prefect_users"
-    - domain:
         - "gitea.${SECRET_DOMAIN}"
       policy: bypass
       resources:

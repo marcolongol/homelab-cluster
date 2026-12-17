@@ -16,4 +16,3 @@ resources:
   - ./node-feature-discovery.yaml
   - ./openebs-monitoring.yaml
   - ./openebs.yaml
-  - ./prefect.yaml
