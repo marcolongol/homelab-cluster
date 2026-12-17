@@ -42,6 +42,9 @@ machine:
     kernel.pid_max: "4194304" # Max process IDs
     kernel.threads-max: "4194304" # Max threads
 
+    # Reboot through firmware: thinkctr03 hung on the kexec reboot of the v1.12.12 upgrade (2026-12-16)
+    kernel.kexec_load_disabled: "1"
+
     # Security (balanced for homelab)
     kernel.dmesg_restrict: "1" # Restrict dmesg access
     kernel.kptr_restrict: "1" # Restrict kernel pointer access
