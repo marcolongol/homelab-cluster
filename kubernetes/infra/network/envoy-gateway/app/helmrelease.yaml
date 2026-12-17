@@ -38,17 +38,12 @@ spec:
       imageRegistry: mirror.gcr.io
     deployment:
       annotations:
-        # The controller reads its config only at startup
         reloader.stakater.com/auto: "true"
     config:
       envoyGateway:
-        # The Backend API lets a route reach addresses outside the cluster, with its own TLS
-        # settings (the OPNsense and Synology UIs use self-signed certificates). Off by default
-        # because it bypasses Services; on a single-owner cluster that's acceptable.
         extensionApis:
           enableBackend: true
         provider:
           kubernetes:
             deploy:
-              # Run each Gateway's proxy pods in the Gateway's own namespace (network)
               type: GatewayNamespace

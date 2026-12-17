@@ -1,6 +1,4 @@
 ---
-# Gateway → app behaviour, for every Gateway: compression, retries when an app pod
-# refuses the connection, and no request timeout (long uploads and streams)
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
@@ -29,8 +27,6 @@ spec:
     http:
       requestTimeout: 0s
 ---
-# Client → gateway behaviour, for every Gateway: trust X-Forwarded-For only from pods
-# (so apps and Authelia see the real client IP), TLS 1.2+, HTTP/2 and HTTP/3
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/gateway.envoyproxy.io/clienttrafficpolicy_v1alpha1.json
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy

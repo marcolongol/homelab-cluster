@@ -1,5 +1,4 @@
 ---
-# How envoy-gateway runs the proxy pods for every Gateway of the `envoy` class
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/gateway.envoyproxy.io/envoyproxy_v1alpha1.json
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
@@ -22,8 +21,6 @@ spec:
             limits:
               memory: 1Gi
       envoyService:
-        # Cilium serves the LoadBalancer IP itself; NodePorts would only open
-        # the gateways on every node address
         allocateLoadBalancerNodePorts: false
         externalTrafficPolicy: Cluster
   shutdown:
@@ -34,7 +31,6 @@ spec:
         compression:
           type: Zstd
 ---
-# The Gateway API counterpart of an IngressClass
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/gateway.networking.k8s.io/gatewayclass_v1.json
 apiVersion: gateway.networking.k8s.io/v1
 kind: GatewayClass

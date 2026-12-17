@@ -1,6 +1,4 @@
 ---
-# The controller (and the Gateway API CRDs it installs) comes first; the objects that
-# use those CRDs live in a second Kustomization that waits for it.
 # yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

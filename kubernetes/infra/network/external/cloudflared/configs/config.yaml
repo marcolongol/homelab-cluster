@@ -3,7 +3,6 @@ originRequest:
   originServerName: "external.${SECRET_DOMAIN}"
 
 ingress:
-  # Apps already on Gateway API (plan 02, decision D6); removed again in phase 9
   - hostname: "echo.${SECRET_DOMAIN}"
     service: https://envoy-external.network.svc.cluster.local:443
   - hostname: "${SECRET_DOMAIN}"

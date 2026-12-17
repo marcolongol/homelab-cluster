@@ -10,7 +10,6 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
-    # The ReferenceGrant CRD comes with envoy-gateway
     - name: envoy-gateway
       namespace: network
   interval: 1h

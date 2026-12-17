@@ -48,12 +48,9 @@ spec:
       - --crd-source-apiversion=externaldns.k8s.io/v1alpha1
       - --crd-source-kind=DNSEndpoint
       - --events
-      # Since v0.22 only `external-dns.kubernetes.io/` annotations are read. The Ingresses and the
-      # nginx Service still use the `alpha` prefix; drop this once they are gone (plan 02, phase 10).
       - --enable-legacy-annotation-prefix
       - --ignore-ingress-tls-spec
       - --ingress-class=external
-      # Only routes on the external Gateway become public records
       - --gateway-name=envoy-external
     policy: sync
     sources: ["crd", "ingress", "gateway-httproute"]

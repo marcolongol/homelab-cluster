@@ -9,7 +9,6 @@ spec:
     - ip:
         address: ${CONFIG_OPNSENSE_IP_ADDRESS}
         port: 443
-  # OPNsense serves its UI with a self-signed certificate (nginx had `ssl-verify: off`)
   tls:
     insecureSkipVerify: true
 ---

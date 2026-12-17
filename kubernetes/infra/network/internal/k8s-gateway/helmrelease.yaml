@@ -30,8 +30,6 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
-  # Cilium answers on the LoadBalancer IP itself; NodePorts would only expose
-  # DNS on every node. The chart has no value for it, hence the patch.
   postRenderers:
     - kustomize:
         patches:
