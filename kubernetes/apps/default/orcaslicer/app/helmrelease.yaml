@@ -21,7 +21,7 @@ spec:
         replicas: 1
         strategy: Recreate
         annotations:
-          reloader.stakater.com/reload: "true"
+          reloader.stakater.com/auto: "true"
         containers:
           app:
             image:
@@ -50,9 +50,8 @@ spec:
         ports:
           http:
             port: &port 3000
-    ingress:
+    route:
       app:
-        className: internal
         annotations:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/name: "OrcaSlicer"
@@ -60,21 +59,15 @@ spec:
           gethomepage.dev/icon: "orcaslicer.png"
           gethomepage.dev/description: "3D Print Slicer"
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=orcaslicer"
-          nginx.ingress.kubernetes.io/auth-url: "http://authelia.authelia.svc.cluster.local:9091/api/verify"
-          nginx.ingress.kubernetes.io/auth-signin: "https://auth.${SECRET_DOMAIN}?rm=$request_method"
-          nginx.ingress.kubernetes.io/auth-response-headers: "Remote-User,Remote-Name,Remote-Email,Remote-Groups"
-          nginx.ingress.kubernetes.io/configuration-snippet: |
-            add_header Cache-Control "no-store";
-            add_header Pragma "no-cache";
-            add_header X-Frame-Options "SAMEORIGIN";
-            add_header X-XSS-Protection "1; mode=block";
-        hosts:
-          - host: "{{ .Release.Name }}.${SECRET_DOMAIN}"
-            paths:
-              - path: /
-                service:
-                  identifier: app
-                  port: http
+        hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+        rules:
+          - backendRefs:
+              - name: orcaslicer
+                port: 3000
     persistence:
       config:
         enabled: true
