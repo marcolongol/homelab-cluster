@@ -25,7 +25,8 @@ extraArgs:
   # https://kubernetes.io/docs/tasks/extend-kubernetes/configure-aggregation-layer/
   enable-aggregator-routing: "true"
   feature-gates: MutatingAdmissionPolicy=true
-  runtime-config: admissionregistration.k8s.io/v1alpha1=true
+  # v1beta1 is required from Kubernetes 1.34 (MAP beta); v1alpha1 serves the VolSync policy until it is migrated
+  runtime-config: admissionregistration.k8s.io/v1alpha1=true,admissionregistration.k8s.io/v1beta1=true
 ---
 apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
