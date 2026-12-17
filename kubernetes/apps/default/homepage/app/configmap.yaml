@@ -36,6 +36,7 @@ data:
 
   kubernetes.yaml: |
     mode: cluster
+    gateway: true
 
   widgets.yaml: |
     - logo:

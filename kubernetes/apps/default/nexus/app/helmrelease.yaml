@@ -134,9 +134,8 @@ spec:
             path: /service/metrics/prometheus
             interval: 1m
             scrapeTimeout: 10s
-    ingress:
+    route:
       app:
-        className: internal
         annotations:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/name: "Nexus"
@@ -144,39 +143,22 @@ spec:
           gethomepage.dev/icon: "nexus.png"
           gethomepage.dev/description: "Artifact Repository"
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=nexus"
-          nginx.ingress.kubernetes.io/proxy-body-size: "1024m"
-          nginx.ingress.kubernetes.io/ssl-redirect: "true"
-          nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-          nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
-          nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-          nginx.ingress.kubernetes.io/proxy-buffering: "off"
-          nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
-          nginx.ingress.kubernetes.io/proxy-cache: "off"
-        hosts:
-          - host: "{{ .Release.Name }}.${SECRET_DOMAIN}"
-            paths:
-              - path: /
-                service:
-                  identifier: app
-                  port: http
+        hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
+        parentRefs: &parentRefs
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+        rules:
+          - backendRefs:
+              - name: nexus-app
+                port: 8081
       registry:
-        className: internal
-        annotations:
-          nginx.ingress.kubernetes.io/proxy-body-size: "1024m"
-          nginx.ingress.kubernetes.io/ssl-redirect: "true"
-          nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-          nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
-          nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-          nginx.ingress.kubernetes.io/proxy-buffering: "off"
-          nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
-          nginx.ingress.kubernetes.io/proxy-cache: "off"
-        hosts:
-          - host: registry.${SECRET_DOMAIN}
-            paths:
-              - path: /
-                service:
-                  identifier: registry
-                  port: http
+        hostnames: ["registry.${SECRET_DOMAIN}"]
+        parentRefs: *parentRefs
+        rules:
+          - backendRefs:
+              - name: nexus-registry
+                port: 5000
     persistence:
       data:
         enabled: true
