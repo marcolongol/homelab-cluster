@@ -1,0 +1,25 @@
+customization:
+  extraKernelArgs:
+    - amd_pstate=1
+    - apparmor=0
+    - security=none
+    - init_on_alloc=1
+    - init_on_free=1
+    - mitigations=off
+    - nvme_core.multipath=1
+    - elevator=mq-deadline
+    - quiet
+    - loglevel=3
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/amd-ucode
+      - siderolabs/amdgpu
+      - siderolabs/binfmt-misc
+      - siderolabs/btrfs
+      - siderolabs/fuse3
+      - siderolabs/glibc
+      - siderolabs/iscsi-tools
+      - siderolabs/nfsd
+      - siderolabs/nvme-cli
+      - siderolabs/util-linux-tools
+      - siderolabs/zfs

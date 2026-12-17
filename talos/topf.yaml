@@ -1,0 +1,28 @@
+---
+clusterName: think-cluster
+clusterEndpoint: https://10.0.10.200:6443
+
+# renovate: datasource=docker depName=ghcr.io/siderolabs/installer
+talosVersion: v1.13.13
+# renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+kubernetesVersion: v1.33.3
+
+schematicId: "@schematic.yaml"
+secretsPath: talsecret.sops.yaml
+
+nodes:
+  - host: thinkctr01
+    ip: 10.0.10.10
+    role: control-plane
+    data:
+      macAddr: "6c:4b:90:70:dd:9b"
+  - host: thinkctr02
+    ip: 10.0.10.20
+    role: control-plane
+    data:
+      macAddr: "6c:4b:90:c5:da:ed"
+  - host: thinkctr03
+    ip: 10.0.10.30
+    role: control-plane
+    data:
+      macAddr: "6c:4b:90:cd:80:9a"
