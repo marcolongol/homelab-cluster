@@ -39,22 +39,10 @@ spec:
       accessMode: ReadWriteOnce
 
     ingress:
-      enabled: true
-      ingressClassName: internal
-      hosts:
-        - s3.${SECRET_DOMAIN}
+      enabled: false
 
     consoleIngress:
-      enabled: true
-      ingressClassName: internal
-      annotations:
-        gethomepage.dev/enabled: "true"
-        gethomepage.dev/name: "MinIO"
-        gethomepage.dev/group: "Infrastructure"
-        gethomepage.dev/icon: "minio.png"
-        gethomepage.dev/description: "S3-compatible Object Storage"
-      hosts:
-        - minio.${SECRET_DOMAIN}
+      enabled: false
 
     oidc:
       enabled: true

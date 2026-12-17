@@ -32,11 +32,15 @@ spec:
     cleanPrometheusOperatorObjectNames: true
 
     alertmanager:
-      ingress:
-        enabled: true
-        ingressClassName: internal
-        hosts:
-          - alertmanager.${SECRET_DOMAIN}
+      route:
+        main:
+          enabled: true
+          hostnames:
+            - alertmanager.${SECRET_DOMAIN}
+          parentRefs:
+            - name: envoy-internal
+              namespace: network
+              sectionName: https
 
     kubeEtcd:
       service:
@@ -65,19 +69,23 @@ spec:
                   description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} was OOMKilled on {{ $value}}"
 
     prometheus:
-      ingress:
-        enabled: true
-        ingressClassName: internal
-        annotations:
-          gethomepage.dev/enabled: "true"
-          gethomepage.dev/name: "Prometheus"
-          gethomepage.dev/group: "Infrastructure"
-          gethomepage.dev/icon: "prometheus.png"
-          gethomepage.dev/description: "Metrics & Monitoring"
-          gethomepage.dev/widget.type: "prometheus"
-          gethomepage.dev/widget.url: "http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090"
-        hosts:
-          - prometheus.${SECRET_DOMAIN}
+      route:
+        main:
+          enabled: true
+          annotations:
+            gethomepage.dev/enabled: "true"
+            gethomepage.dev/name: "Prometheus"
+            gethomepage.dev/group: "Infrastructure"
+            gethomepage.dev/icon: "prometheus.png"
+            gethomepage.dev/description: "Metrics & Monitoring"
+            gethomepage.dev/widget.type: "prometheus"
+            gethomepage.dev/widget.url: "http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090"
+          hostnames:
+            - prometheus.${SECRET_DOMAIN}
+          parentRefs:
+            - name: envoy-internal
+              namespace: network
+              sectionName: https
       prometheusSpec:
         podMonitorSelectorNilUsesHelmValues: false
         probeSelectorNilUsesHelmValues: false

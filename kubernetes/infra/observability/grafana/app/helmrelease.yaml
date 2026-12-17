@@ -28,13 +28,17 @@ spec:
       size: 1Gi
       storageClassName: openebs-single
 
-    ingress:
-      enabled: true
-      ingressClassName: internal
-      annotations:
-        gethomepage.dev/enabled: "false"
-      hosts:
-        - grafana.${SECRET_DOMAIN}
+    route:
+      main:
+        enabled: true
+        annotations:
+          gethomepage.dev/enabled: "false"
+        hostnames:
+          - grafana.${SECRET_DOMAIN}
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
 
     admin:
       existingSecret: grafana-secret
