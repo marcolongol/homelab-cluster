@@ -53,8 +53,10 @@ spec:
       - --enable-legacy-annotation-prefix
       - --ignore-ingress-tls-spec
       - --ingress-class=external
+      # Only routes on the external Gateway become public records
+      - --gateway-name=envoy-external
     policy: sync
-    sources: ["crd", "ingress"]
+    sources: ["crd", "ingress", "gateway-httproute"]
     txtPrefix: k8s.
     txtOwnerId: default
     domainFilters: ["${SECRET_DOMAIN}"]
