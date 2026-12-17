@@ -10,6 +10,8 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
+    - name: envoy-gateway-config
+      namespace: network
     - name: internal-ingress-nginx
       namespace: network
     - name: external-ingress-nginx

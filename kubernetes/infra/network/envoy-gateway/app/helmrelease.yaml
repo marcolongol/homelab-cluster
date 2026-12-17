@@ -38,6 +38,11 @@ spec:
       imageRegistry: mirror.gcr.io
     config:
       envoyGateway:
+        # The Backend API lets a route reach addresses outside the cluster, with its own TLS
+        # settings (the OPNsense and Synology UIs use self-signed certificates). Off by default
+        # because it bypasses Services; on a single-owner cluster that's acceptable.
+        extensionApis:
+          enableBackend: true
         provider:
           kubernetes:
             deploy:

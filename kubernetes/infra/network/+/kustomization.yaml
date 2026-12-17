@@ -6,3 +6,4 @@ resources:
   - ./endpoints
   - ./services
   - ./ingresses
+  - ./routes
