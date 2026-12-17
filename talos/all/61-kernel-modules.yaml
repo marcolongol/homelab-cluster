@@ -94,8 +94,4 @@ name: amdgpu
 ---
 apiVersion: v1alpha1
 kind: KernelModuleConfig
-name: coretemp # CPU temperature monitoring
----
-apiVersion: v1alpha1
-kind: KernelModuleConfig
 name: k10temp # AMD CPU temperature (if using AMD)
