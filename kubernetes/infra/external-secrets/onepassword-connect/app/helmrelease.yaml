@@ -24,9 +24,4 @@ spec:
   values:
     connect:
       ingress:
-        enabled: true
-        ingressClassName: external
-        annotations:
-          external-dns.alpha.kubernetes.io/target: "external.${SECRET_DOMAIN}"
-        hosts:
-          - host: "onepassword-connect.${SECRET_DOMAIN}"
+        enabled: false

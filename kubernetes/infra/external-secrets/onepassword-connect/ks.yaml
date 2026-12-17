@@ -9,6 +9,9 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  dependsOn:
+    - name: envoy-gateway
+      namespace: network
   interval: 1h
   path: ./kubernetes/infra/external-secrets/onepassword-connect/app
   postBuild:

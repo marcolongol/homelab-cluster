@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./op-credentials.sops.yaml
   - ./helmrelease.yaml
+  - ./httproute.yaml
