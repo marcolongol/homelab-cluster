@@ -8,9 +8,9 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 
 **Cluster Details:**
 - **Nodes**: 3 control plane nodes (all capable of running workloads)
-- **OS**: Talos Linux v1.11.5
-- **Kubernetes**: v1.34.1
-- **CNI**: Cilium v1.17.6 (eBPF-based networking)
+- **OS**: Talos Linux v1.14.8
+- **Kubernetes**: v1.36.8
+- **CNI**: Cilium v1.20.5 (eBPF-based networking)
 
 ## ✨ Features
 
@@ -45,7 +45,8 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 │   │   └── cloudnative-pg/ # PostgreSQL operator
 │   └── components/        # Reusable Kustomize components
 ├── talos/                 # Talos Linux configuration
-│   ├── patches/           # Talos node patches (global & controller)
+│   ├── all/               # Patches for every node (topf)
+│   ├── control-plane/     # Control-plane patches (topf)
 │   └── topf.yaml          # Node definitions (topf)
 ├── bootstrap/             # Initial cluster bootstrap (Helmfile)
 ├── scripts/               # Automation scripts
@@ -115,25 +116,15 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
    mise install
    ```
 
-2. **Initialize configuration**:
-   ```bash
-   task init
-   ```
+2. **Define the nodes** in `talos/topf.yaml` and their patches in `talos/all/` and `talos/control-plane/`
 
-3. **Configure your cluster** by editing `cluster.yaml` and `nodes.yaml`
-
-4. **Template configuration files**:
-   ```bash
-   task configure
-   ```
-
-5. **Bootstrap Talos and Kubernetes**:
+3. **Bootstrap Talos and Kubernetes** (generates `talos/secrets.sops.yaml` if missing):
    ```bash
    task bootstrap:talos
    task bootstrap:apps
    ```
 
-6. **Watch your cluster come online**:
+4. **Watch your cluster come online**:
    ```bash
    kubectl get pods --all-namespaces --watch
    ```
@@ -156,11 +147,14 @@ cilium status
 
 ### Talos Operations
 ```bash
-# Apply configuration to a node
-task talos:apply-node IP=10.0.10.10
+# Show pending config changes for all nodes
+task talos:diff
 
-# Upgrade Talos on a node
-task talos:upgrade-node IP=10.0.10.10
+# Apply configuration to a node
+task talos:apply-node NODE=thinkctr01
+
+# Upgrade Talos on a node (version from talos/topf.yaml)
+task talos:upgrade-node NODE=thinkctr01
 
 # Upgrade Kubernetes version
 task talos:upgrade-k8s
