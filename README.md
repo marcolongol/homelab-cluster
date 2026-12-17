@@ -112,7 +112,6 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 1. **Install tools** using mise:
    ```bash
    mise trust
-   pip install pipx
    mise install
    ```
 
