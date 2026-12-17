@@ -36,6 +36,10 @@ spec:
   values:
     global:
       imageRegistry: mirror.gcr.io
+    deployment:
+      annotations:
+        # The controller reads its config only at startup
+        reloader.stakater.com/auto: "true"
     config:
       envoyGateway:
         # The Backend API lets a route reach addresses outside the cluster, with its own TLS

@@ -19,6 +19,8 @@ spec:
   values:
     controllers:
       homepage:
+        annotations:
+          reloader.stakater.com/auto: "true"
         strategy: RollingUpdate
         containers:
           app:
