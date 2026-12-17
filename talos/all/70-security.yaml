@@ -1,0 +1,13 @@
+# Talos 1.14 sandboxes kubelet and pods in their own PID/mount namespace when this is true, which breaks
+# hostPID/host-mount workloads (node-exporter, GPU plugins, iSCSI). Upgraded nodes default to false; keep it explicit.
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+workloadIsolation: false
+---
+# Talos 1.14 mounts /var nosuid,nodev for new configs; live /var has neither. Keep parity for the format
+# migration (hostPath volumes under /var, e.g. openebs-hostpath, inherit these options).
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+mount:
+  secure: false

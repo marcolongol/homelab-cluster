@@ -1,0 +1,101 @@
+# Network and NFS modules
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nfs
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nfsd
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nfsv4
+# Block device and storage modules
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: dm_crypt # For encrypted volumes
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: dm_snapshot # For LVM snapshots
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: dm_thin_pool # For thin provisioning
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: loop # For loop devices
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: overlay # For container overlays
+# Network modules for advanced networking
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: br_netfilter # For bridge networking
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: ip_vs # For load balancing
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: ip_vs_rr # Round-robin load balancing
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: ip_vs_wrr # Weighted round-robin
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: ip_vs_sh # Source hashing
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nf_conntrack # Connection tracking
+# Filesystem modules
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: ext4 # Common filesystem
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: btrfs # Advanced filesystem with snapshots
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: xfs
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: zfs
+parameters:
+  - zfs_arc_max=8589934592 # Limit ZFS ARC to 8GB (adjust for your RAM)
+# SCSI and iSCSI modules (useful for storage)
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: iscsi_tcp # iSCSI over TCP
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: libiscsi # iSCSI library
+# GPU
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: amdgpu
+# Hardware monitoring
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: coretemp # CPU temperature monitoring
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: k10temp # AMD CPU temperature (if using AMD)

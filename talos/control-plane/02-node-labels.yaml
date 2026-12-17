@@ -1,5 +1,0 @@
-# Talos adds this to control planes by default; it would stop Cilium announcing LB IPs from every node
-machine:
-  nodeLabels:
-    node.kubernetes.io/exclude-from-external-load-balancers:
-      $patch: delete
