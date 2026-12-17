@@ -46,7 +46,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 │   └── components/        # Reusable Kustomize components
 ├── talos/                 # Talos Linux configuration
 │   ├── patches/           # Talos node patches (global & controller)
-│   └── talconfig.yaml     # Node definitions
+│   └── topf.yaml          # Node definitions (topf)
 ├── bootstrap/             # Initial cluster bootstrap (Helmfile)
 ├── scripts/               # Automation scripts
 └── .taskfiles/            # Task definitions for operations

@@ -2,61 +2,86 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 version: '3'
 
+# topf renders configs from talos/topf.yaml + talos/{all,control-plane,worker,node}/
+# and diffs them against the live nodes before changing anything.
+vars:
+  CONTROLLER:
+    sh: yq '[.nodes[] | select(.role == "control-plane")][0].ip' {{.TALOS_DIR}}/topf.yaml
+
 tasks:
 
-  generate-config:
-    desc: Generate Talos configuration
+  diff:
+    desc: Show pending Talos config changes for all nodes (changes nothing)
     dir: '{{.TALOS_DIR}}'
-    cmd: talhelper genconfig
+    # topf exits 2 when the dry-run finds changes
+    cmd: topf apply --dry-run || [ $? -eq 2 ]
     preconditions:
-      - test -f {{.TALOS_DIR}}/talconfig.yaml
-      - test -f {{.ROOT_DIR}}/.sops.yaml
-      - test -f {{.SOPS_AGE_KEY_FILE}}
-      - which talhelper
+      - test -f {{.TALOSCONFIG}}
+      - which topf
 
   apply-node:
-    desc: Apply Talos config to a node [IP=required]
+    desc: Apply Talos config to a node, shows the diff and asks first [NODE=required, e.g. thinkctr01]
     dir: '{{.TALOS_DIR}}'
-    cmd: talhelper gencommand apply --node {{.IP}} --extra-flags '--mode={{.MODE}}' | bash
+    interactive: true
+    cmd: topf apply --nodes-filter '^{{.NODE}}$' --mode {{.MODE}}
     vars:
       MODE: '{{.MODE | default "auto"}}'
     requires:
-      vars: [IP]
+      vars: [NODE]
     preconditions:
-      - talosctl --nodes {{.IP}} get machineconfig
-      - talosctl config info
       - test -f {{.TALOSCONFIG}}
-      - which talhelper talosctl yq
+      - which topf
 
   upgrade-node:
-    desc: Upgrade Talos on a single node [IP=required]
+    desc: Upgrade Talos on a node to topf.yaml's talosVersion, asks first [NODE=required]
     dir: '{{.TALOS_DIR}}'
-    # talhelper derives --image from imageFactory + schematic + talenv talosVersion
-    cmd: talhelper gencommand upgrade --node {{.IP}} --extra-flags "--timeout=10m" | bash
+    interactive: true
+    # powercycle: thinkctr03 hung on a kexec reboot (see all/40-sysctls.yaml)
+    cmd: topf upgrade --nodes-filter '^{{.NODE}}$' --reboot-mode powercycle
     requires:
-      vars: [IP]
+      vars: [NODE]
     preconditions:
-      - talosctl --nodes {{.IP}} get machineconfig
-      - talosctl config info
       - test -f {{.TALOSCONFIG}}
-      - which kubectl talhelper talosctl yq
+      - which topf
 
   upgrade-k8s:
-    desc: Upgrade Kubernetes
+    desc: Upgrade Kubernetes to topf.yaml's kubernetesVersion (topf does not manage this)
     dir: '{{.TALOS_DIR}}'
-    cmd: talhelper gencommand upgrade-k8s --extra-flags "--to '{{.KUBERNETES_VERSION}}'" | bash
+    cmd: talosctl --nodes {{.CONTROLLER}} upgrade-k8s --to {{.KUBERNETES_VERSION}}
     vars:
       KUBERNETES_VERSION:
-        sh: yq '.kubernetesVersion' {{.TALOS_DIR}}/talenv.yaml
+        sh: yq '.kubernetesVersion' {{.TALOS_DIR}}/topf.yaml
     preconditions:
-      - talosctl config info
       - test -f {{.TALOSCONFIG}}
-      - which talhelper talosctl yq
+      - which talosctl yq
+
+  etcd-snapshot:
+    desc: Save an etcd snapshot to .private/
+    cmd: mkdir -p {{.ROOT_DIR}}/.private && talosctl --nodes {{.CONTROLLER}} etcd snapshot {{.ROOT_DIR}}/.private/etcd-$(date +%F-%H%M).db
+    preconditions:
+      - test -f {{.TALOSCONFIG}}
+      - which talosctl
+
+  talosconfig:
+    desc: Regenerate talos/talosconfig from the secrets bundle (admin cert valid 1 year)
+    dir: '{{.TALOS_DIR}}'
+    cmd: topf talosconfig > talosconfig.tmp && mv talosconfig.tmp talosconfig && chmod 600 talosconfig
+    preconditions:
+      - test -f {{.TALOS_DIR}}/secrets.sops.yaml
+      - which topf
+
+  kubeconfig:
+    desc: Regenerate the admin kubeconfig (cert valid 1 year)
+    cmd: talosctl --nodes {{.CONTROLLER}} kubeconfig --force {{.ROOT_DIR}}
+    preconditions:
+      - test -f {{.TALOSCONFIG}}
+      - which talosctl
 
   reset:
-    desc: Resets nodes back to maintenance mode
+    desc: Resets nodes back to maintenance mode (DESTRUCTIVE)
     dir: '{{.TALOS_DIR}}'
     prompt: This will destroy your cluster and reset the nodes back to maintenance mode... continue?
-    cmd: talhelper gencommand reset --extra-flags="--reboot {{- if eq .CLI_FORCE false }} --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL{{ end }} --graceful=false --wait=false" | bash
+    # Wipes only STATE and EPHEMERAL, so nodes boot back into maintenance mode
+    cmd: topf reset --graceful=false --full=false --confirm=false
     preconditions:
-      - which talhelper
+      - which topf

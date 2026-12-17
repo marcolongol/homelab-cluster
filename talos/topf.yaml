@@ -2,13 +2,13 @@
 clusterName: think-cluster
 clusterEndpoint: https://10.0.10.200:6443
 
-# renovate: datasource=docker depName=ghcr.io/siderolabs/installer
+# renovate: datasource=github-releases depName=siderolabs/talos
 talosVersion: v1.13.13
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: v1.33.3
 
 schematicId: "@schematic.yaml"
-secretsPath: talsecret.sops.yaml
+secretsPath: secrets.sops.yaml
 
 nodes:
   - host: thinkctr01
