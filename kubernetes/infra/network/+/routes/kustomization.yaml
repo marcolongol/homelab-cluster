@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./adguard.yaml
   - ./firewall.yaml
+  - ./synology.yaml

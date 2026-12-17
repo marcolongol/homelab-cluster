@@ -9,6 +9,8 @@ ingress:
     service: https://envoy-external.network.svc.cluster.local:443
   - hostname: "paperless.${SECRET_DOMAIN}"
     service: https://envoy-external.network.svc.cluster.local:443
+  - hostname: "synology.${SECRET_DOMAIN}"
+    service: https://envoy-external.network.svc.cluster.local:443
   - hostname: "${SECRET_DOMAIN}"
     service: &svc https://external-ingress-nginx-controller.network.svc.cluster.local:443
   - hostname: "*.${SECRET_DOMAIN}"

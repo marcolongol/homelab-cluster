@@ -9,6 +9,8 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  components:
+    - ../../../components/authelia
   dependsOn:
     - name: envoy-gateway-config
       namespace: network
@@ -24,6 +26,8 @@ spec:
         kind: Secret
       - name: cluster-vars
         kind: ConfigMap
+    substitute:
+      APP: synology
   prune: true
   retryInterval: 2m
   sourceRef:
