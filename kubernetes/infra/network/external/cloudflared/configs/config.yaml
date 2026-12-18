@@ -3,22 +3,8 @@ originRequest:
   originServerName: "external.${SECRET_DOMAIN}"
 
 ingress:
-  - hostname: "echo.${SECRET_DOMAIN}"
-    service: https://envoy-external.network.svc.cluster.local:443
-  - hostname: "onepassword-connect.${SECRET_DOMAIN}"
-    service: https://envoy-external.network.svc.cluster.local:443
-  - hostname: "paperless.${SECRET_DOMAIN}"
-    service: https://envoy-external.network.svc.cluster.local:443
-  - hostname: "gitea.${SECRET_DOMAIN}"
-    service: https://envoy-external.network.svc.cluster.local:443
-  - hostname: "vault.${SECRET_DOMAIN}"
-    service: https://envoy-external.network.svc.cluster.local:443
-  - hostname: "auth.${SECRET_DOMAIN}"
-    service: https://envoy-external.network.svc.cluster.local:443
-  - hostname: "flux-webhook.${SECRET_DOMAIN}"
-    service: https://envoy-external.network.svc.cluster.local:443
   - hostname: "${SECRET_DOMAIN}"
-    service: &svc https://external-ingress-nginx-controller.network.svc.cluster.local:443
+    service: &svc https://envoy-external.network.svc.cluster.local:443
   - hostname: "*.${SECRET_DOMAIN}"
     service: *svc
   - service: http_status:404
