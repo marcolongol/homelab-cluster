@@ -1,15 +1,15 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
-    'config:recommended',
+    'github>marcolongol/renovate-config:default.json5',
     'docker:enableMajor',
-    'helpers:pinGitHubActionDigests',
     ':automergeBranch',
-    ':dependencyDashboard',
-    ':disableRateLimiting',
-    ':semanticCommits',
   ],
-  dependencyDashboard: true,
+  // Flux applies main to the live cluster, so only GitHub Actions automerge
+  // (rule below); every other update waits for review.
+  // The type/* and renovate/* labels come from the shared preset; they are
+  // all in .github/labels.yaml, which deletes any label not listed there.
+  labels: [],
   dependencyDashboardTitle: 'Renovate Dashboard 🤖',
   suppressNotifications: [
     'prEditedNotification',
@@ -159,62 +159,6 @@
       ],
       semanticCommitScope: 'github-release',
       commitMessageTopic: 'release {{depName}}',
-    },
-    {
-      matchUpdateTypes: [
-        'major',
-      ],
-      labels: [
-        'type/major',
-      ],
-    },
-    {
-      matchUpdateTypes: [
-        'minor',
-      ],
-      labels: [
-        'type/minor',
-      ],
-    },
-    {
-      matchUpdateTypes: [
-        'patch',
-      ],
-      labels: [
-        'type/patch',
-      ],
-    },
-    {
-      matchDatasources: [
-        'docker',
-      ],
-      addLabels: [
-        'renovate/container',
-      ],
-    },
-    {
-      matchDatasources: [
-        'helm',
-      ],
-      addLabels: [
-        'renovate/helm',
-      ],
-    },
-    {
-      matchManagers: [
-        'github-actions',
-      ],
-      addLabels: [
-        'renovate/github-action',
-      ],
-    },
-    {
-      matchDatasources: [
-        'github-releases',
-      ],
-      addLabels: [
-        'renovate/github-release',
-      ],
     },
   ],
   customManagers: [
