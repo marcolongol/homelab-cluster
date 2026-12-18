@@ -22,7 +22,7 @@ spec:
         replicas: 1
         strategy: RollingUpdate
         annotations:
-          reloader.stakater.com/reload: "authelia-config,authelia-logo,authelia-favicon"
+          reloader.stakater.com/auto: "true"
         initContainers:
           init-db:
             image:
@@ -69,8 +69,6 @@ spec:
               X_AUTHELIA_CONFIG: /config/configuration.yaml
               X_AUTHELIA_CONFIG_FILTERS: template
     defaultPodOptions:
-      annotations:
-        reloader.stakater.com/reload: "authelia-config,authelia-logo,authelia-favicon"
       securityContext:
         runAsNonRoot: true
         runAsUser: 568
