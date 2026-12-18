@@ -14,10 +14,6 @@ spec:
   dependsOn:
     - name: envoy-gateway-config
       namespace: network
-    - name: internal-ingress-nginx
-      namespace: network
-    - name: external-ingress-nginx
-      namespace: network
   interval: 1h
   path: ./kubernetes/infra/network/+
   postBuild:
