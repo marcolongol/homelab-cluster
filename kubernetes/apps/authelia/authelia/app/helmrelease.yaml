@@ -122,9 +122,8 @@ spec:
           - path: /config/assets/favicon.ico
             subPath: favicon.ico
             readOnly: true
-    ingress:
+    route:
       app:
-        className: external
         annotations:
           gethomepage.dev/enabled: "true"
           gethomepage.dev/name: "Authelia"
@@ -132,16 +131,12 @@ spec:
           gethomepage.dev/icon: "authelia.png"
           gethomepage.dev/description: "Authentication"
           gethomepage.dev/pod-selector: "app.kubernetes.io/name=authelia"
-          external-dns.alpha.kubernetes.io/target: "external.${SECRET_DOMAIN}"
-          nginx.ingress.kubernetes.io/configuration-snippet: |
-            add_header Cache-Control "no-store";
-            add_header Pragma "no-cache";
-            add_header X-Frame-Options "SAMEORIGIN";
-            add_header X-XSS-Protection "1; mode=block";
-        hosts:
-          - host: "auth.${SECRET_DOMAIN}"
-            paths:
-              - path: /
-                service:
-                  identifier: app
-                  port: http
+        hostnames: ["auth.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+            sectionName: https
+        rules:
+          - backendRefs:
+              - name: authelia
+                port: *port
