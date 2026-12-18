@@ -10,7 +10,6 @@
   // The type/* and renovate/* labels come from the shared preset; they are
   // all in .github/labels.yaml, which deletes any label not listed there.
   labels: [],
-  dependencyDashboardTitle: 'Renovate Dashboard 🤖',
   suppressNotifications: [
     'prEditedNotification',
     'prIgnoreNotification',
