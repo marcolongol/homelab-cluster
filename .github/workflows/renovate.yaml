@@ -1,82 +1,51 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# Runs the shared Renovate workflow from marcolongol/renovate-config. Only the
+# triggers and the options below are specific to this repo.
 name: Renovate
 
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - .renovaterc.json5
-      - .renovate/**.json5
   schedule:
-    - cron: "0 * * * *"
+    # Off the top of the hour, when GitHub delays or drops scheduled runs
+    - cron: '23 * * * *'
+  # Run again as soon as the Renovate config changes
+  push:
+    branches: [main]
+    paths:
+      - '.renovaterc.json5'
+      - '.renovate/**.json5'
   workflow_dispatch:
     inputs:
       dryRun:
-        description: Dry Run
+        description: Dry run (log what would change, push nothing)
         type: boolean
         default: false
-        required: true
       logLevel:
-        description: Log Level
+        description: Log level
         type: choice
+        options: [info, debug, trace]
         default: info
-        options:
-          - debug
-          - info
-        required: true
       version:
-        description: Renovate Version
-        default: latest
-        required: true
+        description: Renovate version (empty for the shared default)
+        type: string
+        default: ''
 
+permissions: {}
+
+# Let a running Renovate finish instead of cancelling it mid-update
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
-  cancel-in-progress: true
-
-env:
-  OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
-  OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
+  group: renovate
+  cancel-in-progress: false
 
 jobs:
-  main:
-    name: Renovate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: 1password/load-secrets-action/configure@dafbe7cb03502b260e2b2893c753c352eee545bf # v3
-        with:
-          connect-host: ${{ env.OP_CONNECT_HOST }}
-          connect-token: ${{ env.OP_CONNECT_TOKEN }}
-
-      - uses: 1password/load-secrets-action@dafbe7cb03502b260e2b2893c753c352eee545bf # v3
-        with:
-          export-env: true
-        env:
-          BOT_APP_ID: op://homelab/GITHUB/GITHUB_APP_ID
-          BOT_APP_PRIVATE_KEY: op://homelab/GITHUB/GITHUB_APP_PRIVATE_KEY
-
-      - name: Generate Token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        id: app-token
-        with:
-          app-id: "${{ env.BOT_APP_ID }}"
-          private-key: "${{ env.BOT_APP_PRIVATE_KEY }}"
-
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          token: "${{ steps.app-token.outputs.token }}"
-
-      - name: Run Renovate
-        uses: renovatebot/github-action@ebcbb513d07ead4d9c0c2139064301db05e84a3e # v46.3.15
-        env:
-          LOG_LEVEL: "${{ inputs.logLevel || 'debug' }}"
-          RENOVATE_AUTODISCOVER: true
-          RENOVATE_AUTODISCOVER_FILTER: "${{ github.repository }}"
-          RENOVATE_DRY_RUN: "${{ inputs.dryRun }}"
-          RENOVATE_INTERNAL_CHECKS_FILTER: strict
-          RENOVATE_PLATFORM: github
-          RENOVATE_PLATFORM_COMMIT: true
-        with:
-          token: "${{ steps.app-token.outputs.token }}"
-          renovate-version: "${{ inputs.version || 'latest' }}"
+  renovate:
+    uses: marcolongol/renovate-config/.github/workflows/renovate.yaml@main
+    permissions:
+      contents: read
+    with:
+      dry-run: ${{ inputs.dryRun == true }}
+      log-level: ${{ inputs.logLevel || 'info' }}
+      version: ${{ inputs.version || '' }}
+    secrets:
+      OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
+      OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
