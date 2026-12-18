@@ -15,6 +15,8 @@ ingress:
     service: https://envoy-external.network.svc.cluster.local:443
   - hostname: "auth.${SECRET_DOMAIN}"
     service: https://envoy-external.network.svc.cluster.local:443
+  - hostname: "flux-webhook.${SECRET_DOMAIN}"
+    service: https://envoy-external.network.svc.cluster.local:443
   - hostname: "${SECRET_DOMAIN}"
     service: &svc https://external-ingress-nginx-controller.network.svc.cluster.local:443
   - hostname: "*.${SECRET_DOMAIN}"
