@@ -10,7 +10,8 @@ telemetry:
     enabled: true
     address: tcp://0.0.0.0:8080
 totp:
-  disable: true
+  disable: false
+  issuer: "${SECRET_DOMAIN}"
 duo_api:
   disable: true
 webauthn:
