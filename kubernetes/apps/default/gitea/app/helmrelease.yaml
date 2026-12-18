@@ -97,32 +97,27 @@ spec:
       create: false
       claimName: *app
     ingress:
+      enabled: false
+    gatewayAPI:
       enabled: true
-      className: external
-      annotations:
-        gethomepage.dev/enabled: "true"
-        gethomepage.dev/name: "Gitea"
-        gethomepage.dev/group: "Development"
-        gethomepage.dev/icon: "gitea.png"
-        gethomepage.dev/description: "Git Repository"
-        gethomepage.dev/widget.type: "gitea"
-        gethomepage.dev/widget.url: "http://gitea-http.default.svc.cluster.local:3000"
-        gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_GITEA_TOKEN}}"
-        gethomepage.dev/pod-selector: "app.kubernetes.io/name=gitea"
-        external-dns.alpha.kubernetes.io/target: "external.${SECRET_DOMAIN}"
-        nginx.ingress.kubernetes.io/auth-url: "http://authelia.authelia.svc.cluster.local:9091/api/verify"
-        nginx.ingress.kubernetes.io/auth-signin: "https://auth.${SECRET_DOMAIN}?rm=$request_method"
-        nginx.ingress.kubernetes.io/auth-response-headers: "Remote-User,Remote-Name,Remote-Email,Remote-Groups"
-        nginx.ingress.kubernetes.io/configuration-snippet: |
-          add_header Cache-Control "no-store";
-          add_header Pragma "no-cache";
-          add_header X-Frame-Options "SAMEORIGIN";
-          add_header X-XSS-Protection "1; mode=block";
-      hosts:
-        - host: "gitea.${SECRET_DOMAIN}"
-          paths:
-            - path: /
-              pathType: Prefix
+      core:
+        httpRoute:
+          enabled: true
+          annotations:
+            gethomepage.dev/enabled: "true"
+            gethomepage.dev/name: "Gitea"
+            gethomepage.dev/group: "Development"
+            gethomepage.dev/icon: "gitea.png"
+            gethomepage.dev/description: "Git Repository"
+            gethomepage.dev/widget.type: "gitea"
+            gethomepage.dev/widget.url: "http://gitea-http.default.svc.cluster.local:3000"
+            gethomepage.dev/widget.key: "{{HOMEPAGE_VAR_GITEA_TOKEN}}"
+            gethomepage.dev/pod-selector: "app.kubernetes.io/name=gitea"
+          hostnames: ["gitea.${SECRET_DOMAIN}"]
+          parentRefs:
+            - name: envoy-external
+              namespace: network
+              sectionName: https
     service:
       ssh:
         type: LoadBalancer
