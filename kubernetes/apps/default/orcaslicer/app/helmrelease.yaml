@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: lscr.io/linuxserver/orcaslicer
-              tag: 2.3.1@sha256:4e361058599c6dd5139487c00d1b38af130744cf941303bf322e8720cb7619b1
+              tag: 2.5.4@sha256:821f45f74cf206f654c7cc816cbc1b088b7bb45d95c6c1aec78aa024f5efb2fb
             env:
               TZ: America/Los_Angeles
               PUID: "1000"
