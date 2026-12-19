@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
-name: "Flux Local"
+name: "CI"
 
 on:
   pull_request:
@@ -106,16 +106,19 @@ jobs:
             ${{ steps.diff.outputs.diff }}
             ```
 
+  # The one check the main ruleset requires. It passes when the Flux jobs
+  # passed or were skipped (no Kubernetes changes), and fails if any of them,
+  # the pre-job included, failed or was cancelled.
   flux-local-status:
-    name: Flux Local Success
-    needs: ["test", "diff"]
+    name: Check
+    needs: ["pre-job", "test", "diff"]
     runs-on: ubuntu-latest
     if: ${{ always() }}
     steps:
-      - name: Any jobs failed?
-        if: ${{ contains(needs.*.result, 'failure') }}
+      - name: Any jobs failed or cancelled?
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: exit 1
 
       - name: All jobs passed or skipped?
-        if: ${{ !(contains(needs.*.result, 'failure')) }}
+        if: ${{ !(contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
         run: echo "All jobs passed or skipped" && echo "${{ toJSON(needs.*.result) }}"
