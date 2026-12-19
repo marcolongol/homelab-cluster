@@ -1,5 +1,9 @@
 # 🏠 Homelab Kubernetes Cluster
 
+[![CI](https://img.shields.io/github/actions/workflow/status/marcolongol/homelab-cluster/flux-local.yaml?branch=main&label=CI&style=flat-square)](https://github.com/marcolongol/homelab-cluster/actions/workflows/flux-local.yaml?query=branch%3Amain)
+[![License](https://img.shields.io/github/license/marcolongol/homelab-cluster?style=flat-square)](LICENSE)
+[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot&style=flat-square)](https://github.com/marcolongol/homelab-cluster/issues/419)
+
 Welcome to my personal homelab Kubernetes cluster repository! This is a production-grade, GitOps-driven Kubernetes setup running on bare-metal with Talos Linux, managing my self-hosted applications and infrastructure.
 
 ## 📋 Overview
