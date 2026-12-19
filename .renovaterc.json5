@@ -3,10 +3,15 @@
   extends: [
     'github>marcolongol/.github:default.json5',
     'docker:enableMajor',
-    ':automergeBranch',
+    // Minor, patch and digest updates merge on their own through the PR once
+    // the Check job passes and the release is 3 days old
+    'github>marcolongol/.github:automerge-minor.json5',
+    // Flux applies main to the live cluster, so network, storage, Talos,
+    // Kubernetes, Flux, auth, secrets and database operators stay manual,
+    // and 0.x charts merge on their own only for patches
+    'github>marcolongol/.github:k8s-critical.json5',
   ],
-  // Flux applies main to the live cluster, so only GitHub Actions automerge
-  // (rule below); every other update waits for review.
+  // Majors and everything in the rules marked manual below wait for review.
   // The type/* and renovate/* labels come from the shared preset; they are
   // all in .github/labels.yaml, which deletes any label not listed there.
   labels: [],
@@ -87,19 +92,23 @@
       },
     },
     {
-      description: 'Auto-merge GitHub Actions',
-      matchManagers: [
-        'github-actions',
+      description: 'Apps that keep data: upgrades can migrate it, so they stay manual',
+      matchPackageNames: [
+        '/immich/',
+        '/paperless/',
+        '/vaultwarden/',
+        '/nexus3/',
+        // The Gitea chart, not the runner (gitea/act_runner and the actions chart)
+        'gitea',
       ],
-      automerge: true,
-      automergeType: 'branch',
-      matchUpdateTypes: [
-        'minor',
-        'patch',
-        'digest',
+      automerge: false,
+    },
+    {
+      description: 'CRDs applied by the bootstrap script stay manual',
+      matchFileNames: [
+        'scripts/bootstrap-apps.sh',
       ],
-      minimumReleaseAge: '3 days',
-      ignoreTests: true,
+      automerge: false,
     },
     {
       matchUpdateTypes: [
