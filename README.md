@@ -170,7 +170,7 @@ task talos:reset
 
 All secrets are encrypted using SOPS with age encryption before being committed to Git. The private age key is stored locally at `./age.key` and never committed.
 
-- **Cluster secrets**: `kubernetes/components/common/cluster-secrets.sops.yaml`
+- **Cluster secrets**: `kubernetes/components/sops/cluster-secrets.sops.yaml`
 - **External secrets**: Synced from 1Password via External Secrets Operator
 - **Encryption**: Only `data` and `stringData` fields are encrypted; metadata remains visible
 
