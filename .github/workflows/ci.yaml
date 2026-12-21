@@ -1,0 +1,106 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: "CI"
+
+on:
+  pull_request:
+    branches: ["main"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  filter:
+    name: Flate - Filter
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      any-changed: ${{ steps.changed-files.outputs.any_changed }}
+    steps:
+      - name: Get Changed Files
+        id: changed-files
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: kubernetes/**
+
+  flate:
+    if: ${{ needs.filter.outputs.any-changed == 'true' }}
+    needs: filter
+    name: Flate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: aqua:home-operations/flate
+
+      # The cluster root, so infra/ dependencies of apps/ resolve
+      - name: Run Flate test
+        run: flate test -p ./kubernetes/flux/cluster
+
+      - name: Run Flate diff
+        id: diff
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          flate diff -p ./kubernetes/flux/cluster --base "$BASE" -o diff > diff.patch
+          { echo '```diff'; cat diff.patch; echo '```'; } > comment.md
+          cat comment.md >> "$GITHUB_STEP_SUMMARY"
+          if [[ -s diff.patch ]]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Add Comment
+        if: ${{ steps.diff.outputs.changed == 'true' }}
+        continue-on-error: true
+        uses: mshick/add-pr-comment@ec328af66588ab8f77cdeb2c264f14aba45bbf59 # v3.12
+        with:
+          message-id: "${{ github.event.pull_request.number }}/kubernetes/flate"
+          message-path: comment.md
+          message-failure: Diff was not successful
+
+  zizmor:
+    name: Zizmor
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          annotations: true
+
+  # The one check the main ruleset requires
+  status:
+    if: ${{ !cancelled() }}
+    needs: [filter, flate, zizmor]
+    name: Check
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Any jobs failed?
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
+
+      - name: All jobs passed or skipped?
+        if: ${{ !(contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: echo "All jobs passed or skipped" && echo "$RESULTS"

@@ -9,7 +9,7 @@ name: Claude
 on:
   pull_request:
     types: [opened, reopened, ready_for_review]
-  issue_comment:
+  issue_comment: # zizmor: ignore[dangerous-triggers] the shared workflow only runs for OWNER/MEMBER/COLLABORATOR, never bots or forks
     types: [created]
   pull_request_review_comment:
     types: [created]
