@@ -1,14 +1,4 @@
 ---
-# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrepository-source-v1.json
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: HelmRepository
-metadata:
-  name: metrics-server
-  namespace: kube-system # Required for Renovate lookups
-spec:
-  interval: 1h
-  url: https://kubernetes-sigs.github.io/metrics-server
----
 # yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -17,13 +7,11 @@ metadata:
 spec:
   interval: 1h
   chart:
+    kind: OCIRepository
     spec:
-      chart: metrics-server
-      version: 3.14.0
-      sourceRef:
-        kind: HelmRepository
-        name: metrics-server
-        namespace: kube-system
+      url: oci://ghcr.io/home-operations/charts-mirror/metrics-server
+      ref:
+        tag: 3.14.0
   install:
     remediation:
       retries: 3

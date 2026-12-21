@@ -191,5 +191,19 @@
       ],
       datasourceTemplate: '{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}',
     },
+    {
+      // Renovate's flux manager only reads `chartRef` or HelmChart templates,
+      // not an inline `chart.kind: OCIRepository` template
+      description: 'Process Flux HelmRelease inline OCIRepository charts',
+      customType: 'regex',
+      managerFilePatterns: [
+        '/(^|/)helmrelease\\.ya?ml(?:\\.j2)?$/',
+      ],
+      matchStrings: [
+        '\\n\\s+url: oci://(?<depName>\\S+)\\n\\s+ref:\\n\\s+tag: (?<currentValue>\\S+)',
+      ],
+      datasourceTemplate: 'docker',
+      depTypeTemplate: 'HelmChart',
+    },
   ],
 }
