@@ -6,10 +6,12 @@ metadata:
   name: external-secrets
 spec:
   interval: 30m
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: external-secrets
-    namespace: flux-system
+    spec:
+      url: oci://ghcr.io/external-secrets/charts/external-secrets
+      ref:
+        tag: 2.15.0
   install:
     remediation:
       retries: 3
