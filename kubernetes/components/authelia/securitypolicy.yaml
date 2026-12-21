@@ -21,7 +21,7 @@ spec:
     http:
       backendRefs:
         - name: authelia
-          namespace: authelia
+          namespace: security
           port: 9091
       path: /api/authz/ext-authz/
       headersToBackend:
