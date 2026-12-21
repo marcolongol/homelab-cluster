@@ -12,8 +12,9 @@
     'github>marcolongol/.github:k8s-critical.json5',
   ],
   // Majors and everything in the rules marked manual below wait for review.
-  // The type/* and renovate/* labels come from the shared preset; they are
-  // all in .github/labels.yaml, which deletes any label not listed there.
+  // The type/*, renovate/* and risk/critical labels come from the shared
+  // presets and the rules below; they are all in .github/labels.yaml, which
+  // deletes any label not listed there.
   labels: [],
   suppressNotifications: [
     'prEditedNotification',
@@ -102,6 +103,9 @@
         'gitea',
       ],
       automerge: false,
+      addLabels: [
+        'risk/critical',
+      ],
     },
     {
       description: 'CRDs applied by the bootstrap script stay manual',
@@ -109,6 +113,9 @@
         'scripts/bootstrap-apps.sh',
       ],
       automerge: false,
+      addLabels: [
+        'risk/critical',
+      ],
     },
     {
       matchUpdateTypes: [
