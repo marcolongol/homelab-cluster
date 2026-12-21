@@ -1,0 +1,121 @@
+# Ported from upstream cluster-template's talos/mise.toml. Deviations: upgrades
+# use --reboot-mode powercycle (thinkctr03 hung on a kexec reboot) and the
+# kubeconfig keeps topf's 12h default.
+
+[tasks.apply]
+description = "Apply Talos config to all nodes (shows a diff and asks first)"
+interactive = true
+run = "topf apply"
+
+[tasks.apply-node]
+description = "Apply Talos config to a node (shows a diff and asks first)"
+interactive = true
+usage = '''
+arg "<node>" help="Node name from topf.yaml"
+arg "[mode]" help="How topf applies the config" default="auto" {
+  choices "auto" "reboot" "no-reboot" "staged" "try"
+}
+complete "node" run="yq '.nodes[].host' \"$(git rev-parse --show-toplevel)/talos/topf.yaml\""
+'''
+run = 'topf apply --nodes-filter "^${usage_node}$" --mode "${usage_mode}"'
+
+[tasks.diff]
+description = "Show pending config changes without applying them"
+# topf exits 2 when the dry-run finds changes
+run = "topf apply --dry-run || [ $? -eq 2 ]"
+
+[tasks.nodes]
+description = "List all nodes and their current state"
+run = "topf nodes"
+
+[tasks.render]
+description = "Render Talos machine configs to talos/rendered (gitignored, contains secrets)"
+run = "topf render --output ./rendered"
+
+# Wipes only STATE and EPHEMERAL, so nodes boot back into maintenance mode.
+# Not graceful: leaving etcd fails on the last member.
+[tasks.reset]
+description = "Reset all nodes back to maintenance mode (DESTRUCTIVE)"
+confirm = { message = "This will destroy your cluster and reset all nodes to maintenance mode, continue?", default = "no" }
+run = "topf reset --graceful=false --full=false --confirm=false"
+
+[tasks.reset-node]
+description = "Reset a single node back to maintenance mode (DESTRUCTIVE)"
+usage = '''
+arg "<node>" help="Node name from topf.yaml"
+flag "--force" help="Skip cordon/drain and leaving etcd (last control-plane node or broken cluster)"
+complete "node" run="yq '.nodes[].host' \"$(git rev-parse --show-toplevel)/talos/topf.yaml\""
+'''
+confirm = { message = "This will reset node {{ usage.node }} to maintenance mode, continue?", default = "no" }
+run = '''
+graceful=true
+if [[ "${usage_force:-false}" == "true" ]]; then graceful=false; fi
+topf reset --nodes-filter "^${usage_node}$" --graceful="$graceful" --full=false --confirm=false
+'''
+
+[tasks.etcd-snapshot]
+description = "Save an etcd snapshot from a control-plane node (default .private/etcd/<timestamp>.snapshot)"
+usage = '''
+arg "[path]" help="Snapshot file" default=""
+'''
+run = '''
+node="$(yq '[.nodes[] | select(.role == "control-plane")][0].ip' topf.yaml)"
+path="${usage_path:-$MISE_MONOREPO_ROOT/.private/etcd/$(date +%Y%m%d-%H%M%S).snapshot}"
+cd "$MISE_ORIGINAL_CWD"
+mkdir -p "$(dirname "$path")"
+talosctl --nodes "$node" etcd snapshot "$path"
+'''
+
+# Both sign a fresh admin cert offline from secrets.sops.yaml, so they also
+# work when the old one has expired.
+[tasks.talosconfig]
+description = "Regenerate talos/talosconfig (its admin cert expires after a year)"
+depends = [":require-secrets"]
+run = '''
+tmp="$(mktemp talosconfig.XXXXXX)"
+trap 'rm -f "$tmp"' EXIT
+topf talosconfig > "$tmp"
+mv "$tmp" talosconfig
+'''
+
+[tasks.kubeconfig]
+description = "Regenerate kubeconfig (its admin cert expires after 12 hours)"
+depends = [":require-secrets"]
+run = '''
+tmp="$(mktemp "$MISE_MONOREPO_ROOT/kubeconfig.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+topf kubeconfig > "$tmp"
+mv "$tmp" "$KUBECONFIG"
+'''
+
+# Without the bundle, topf offers to generate a new one, whose certs the
+# cluster rejects.
+[tasks.require-secrets]
+hide = true
+run = '''
+if [[ ! -f secrets.sops.yaml ]]; then
+    mise run //:log fatal "talos/secrets.sops.yaml not found; restore it from Git"
+fi
+'''
+
+# topf intentionally does not manage Kubernetes upgrades
+[tasks.upgrade-k8s]
+description = "Upgrade Kubernetes to topf.yaml's kubernetesVersion"
+run = '''
+talosctl --nodes "$(yq '[.nodes[] | select(.role == "control-plane")][0].ip' topf.yaml)" \
+    upgrade-k8s --to "$(yq '.kubernetesVersion' topf.yaml)"
+'''
+
+[tasks.upgrade]
+description = "Upgrade Talos on all nodes, one at a time (asks first)"
+interactive = true
+run = "topf upgrade --reboot-mode powercycle"
+
+[tasks.upgrade-node]
+description = "Upgrade Talos on a single node (asks first)"
+interactive = true
+usage = '''
+arg "<node>" help="Node name from topf.yaml"
+complete "node" run="yq '.nodes[].host' \"$(git rev-parse --show-toplevel)/talos/topf.yaml\""
+'''
+run = 'topf upgrade --nodes-filter "^${usage_node}$" --reboot-mode powercycle'

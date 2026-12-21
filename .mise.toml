@@ -1,3 +1,5 @@
+monorepo_root = true
+
 [env]
 KUBECONFIG = "{{config_root}}/kubeconfig"
 SOPS_AGE_KEY_FILE = "{{config_root}}/age.key"
@@ -15,9 +17,9 @@ TALOS_DIR = "{{config_root}}/talos"
 "aqua:cloudflare/cloudflared" = "2026.12.2"
 "aqua:cue-lang/cue" = "0.18.1"
 "aqua:FiloSottile/age" = "1.4.0"
+"aqua:charmbracelet/gum" = "2.0.2"
 "aqua:fluxcd/flux2" = "2.10.2"
 "aqua:getsops/sops" = "3.13.3"
-"aqua:go-task/task" = "3.55.0"
 "aqua:helm/helm" = "4.3.3"
 "aqua:helmfile/helmfile" = "1.9.0"
 "aqua:jqlang/jq" = "1.8.2"
@@ -26,3 +28,10 @@ TALOS_DIR = "{{config_root}}/talos"
 "aqua:mikefarah/yq" = "4.55.1"
 "aqua:siderolabs/talos" = "1.14.8"
 "aqua:yannh/kubeconform" = "0.8.0"
+
+[monorepo]
+config_roots = ["bootstrap", "kubernetes", "talos"]
+
+[tasks.log]
+hide = true
+run = "gum log -t rfc3339 -s -l"

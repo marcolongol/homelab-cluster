@@ -1,0 +1,81 @@
+[tasks.reconcile]
+description = "Force Flux to pull in changes from your Git repository"
+run = "flux --namespace flux-system reconcile kustomization flux-system --with-source"
+
+# The VolSync tasks assume the Kustomization, HelmRelease, PVC and
+# ReplicationSource share the app's name, with one restic-backed PVC per app.
+[tasks.volsync-suspend]
+description = "Suspend VolSync"
+run = '''
+flux --namespace storage suspend kustomization volsync
+flux --namespace storage suspend helmrelease volsync
+kubectl --namespace storage scale deployment volsync --replicas 0
+'''
+
+[tasks.volsync-resume]
+description = "Resume VolSync"
+run = '''
+flux --namespace storage resume kustomization volsync
+flux --namespace storage resume helmrelease volsync
+kubectl --namespace storage scale deployment volsync --replicas 1
+'''
+
+[tasks.volsync-unlock]
+description = "Unlock all restic source repos"
+run = '''
+kubectl get replicationsources --all-namespaces --no-headers \
+    --output=jsonpath='{range .items[*]}{.metadata.namespace} {.metadata.name}{"\n"}{end}' \
+| while read -r ns name; do
+    kubectl --namespace "$ns" patch --field-manager=flux-client-side-apply replicationsources "$name" \
+        --type merge --patch "{\"spec\":{\"restic\":{\"unlock\":\"$(date +%s)\"}}}"
+done
+'''
+
+[tasks.volsync-snapshot]
+description = "Snapshot an app"
+usage = '''
+arg "<app>" help="App name (ReplicationSource name)"
+flag "--ns <ns>" help="Namespace" default="default"
+'''
+run = '''
+ns="${usage_ns}" app="${usage_app}"
+kubectl --namespace "$ns" get replicationsources "$app" > /dev/null
+kubectl --namespace "$ns" patch replicationsources "$app" --type merge \
+    -p "{\"spec\":{\"trigger\":{\"manual\":\"$(date +%s)\"}}}"
+until kubectl --namespace "$ns" get "job/volsync-src-$app" &>/dev/null; do sleep 5; done
+kubectl --namespace "$ns" wait "job/volsync-src-$app" --for=condition=complete --timeout=120m
+'''
+
+[tasks.volsync-restore]
+description = "Restore an app from a previous snapshot"
+usage = '''
+arg "<app>" help="App name (ReplicationSource name)"
+arg "<previous>" help="How many snapshots back to restore (restic's previous)"
+flag "--ns <ns>" help="Namespace" default="default"
+'''
+run = '''
+export NS="${usage_ns}" APP="${usage_app}" PREVIOUS="${usage_previous}"
+rs() { kubectl --namespace "$NS" get "replicationsources/$APP" --output=jsonpath="$1"; }
+export CLAIM="$(rs '{.spec.sourcePVC}')"
+export STORAGE_CLASS_NAME="$(rs '{.spec.restic.storageClassName}')"
+export PUID="$(rs '{.spec.restic.moverSecurityContext.runAsUser}')"
+export PGID="$(rs '{.spec.restic.moverSecurityContext.runAsGroup}')"
+controller=statefulset
+kubectl --namespace "$NS" get deployment "$APP" &>/dev/null && controller=deployment
+
+flux --namespace "$NS" suspend kustomization "$APP"
+flux --namespace "$NS" suspend helmrelease "$APP"
+kubectl --namespace "$NS" scale "$controller/$APP" --replicas 0
+kubectl --namespace "$NS" wait pod --for=delete --selector="app.kubernetes.io/name=$APP" --timeout=5m
+
+minijinja-cli --env "{{config_root}}/../scripts/volsync/replicationdestination.yaml.j2" \
+    | kubectl --namespace "$NS" apply --server-side --filename -
+until kubectl --namespace "$NS" get "job/volsync-dst-$APP-manual" &>/dev/null; do sleep 5; done
+kubectl --namespace "$NS" wait "job/volsync-dst-$APP-manual" --for=condition=complete --timeout=120m
+kubectl --namespace "$NS" delete replicationdestination "$APP-manual"
+
+flux --namespace "$NS" resume kustomization "$APP"
+flux --namespace "$NS" resume helmrelease "$APP"
+flux --namespace "$NS" reconcile helmrelease "$APP" --force
+kubectl --namespace "$NS" wait pod --for=condition=ready --selector="app.kubernetes.io/name=$APP" --timeout=5m
+'''

@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/helmfile
+
+# Only rendered with `helmfile template`; never synced. The bootstrap applies
+# the CRDs so Flux's first reconcile finds every kind it needs.
+helmDefaults:
+  args:
+    - --include-crds
+    - --no-hooks
+
+repositories:
+  - name: envoyproxy
+    url: mirror.gcr.io/envoyproxy
+    oci: true
+
+  - name: prometheus-community
+    url: ghcr.io/prometheus-community/charts
+    oci: true
+
+releases:
+  - name: envoy-gateway
+    namespace: network
+    chart: envoyproxy/gateway-helm
+    version: 1.10.1
+
+  # Operator version matches kube-prometheus-stack's
+  - name: prometheus-operator-crds
+    namespace: observability
+    chart: prometheus-community/prometheus-operator-crds
+    version: 27.0.1

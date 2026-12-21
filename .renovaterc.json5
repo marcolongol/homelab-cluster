@@ -110,7 +110,8 @@
     {
       description: 'CRDs applied by the bootstrap script stay manual',
       matchFileNames: [
-        'scripts/bootstrap-apps.sh',
+        'bootstrap/mise.toml',
+        'bootstrap/crds/helmfile.yaml',
       ],
       automerge: false,
       addLabels: [
@@ -183,6 +184,7 @@
       managerFilePatterns: [
         '/(^|/).+\\.env(?:\\.j2)?$/',
         '/(^|/).+\\.sh(?:\\.j2)?$/',
+        '/(^|/).+\\.toml$/',
         '/(^|/).+\\.ya?ml(?:\\.j2)?$/',
       ],
       matchStrings: [

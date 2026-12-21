@@ -1,0 +1,133 @@
+[tasks.talos]
+description = "Bootstrap the Talos cluster"
+run = [
+  { task = ":talos-secret" },
+  { task = ":talos-preflight" },
+  { task = ":talos-apply" },
+  { task = "//talos:talosconfig" },
+  { task = "//talos:kubeconfig" },
+]
+
+[tasks.apps]
+description = "Bootstrap apps into the Talos cluster"
+run = [
+  { task = ":apps-ready" },
+  { task = ":apps-namespaces" },
+  { task = ":apps-secrets" },
+  { task = ":apps-crds" },
+  { task = ":apps-helm" },
+  'mise run //:log info "Cluster is bootstrapped, Flux will start syncing the Git repository"',
+]
+
+# Generates and encrypts the bundle only if it is missing
+[tasks.talos-secret]
+hide = true
+dir = "{{config_root}}/../talos"
+run = '''
+mise run //:log info "Generating secrets" stage "$MISE_TASK_NAME"
+topf secrets --confirm=false > /dev/null
+'''
+
+# topf bootstraps the first controller. If it was reset while another one
+# still runs etcd, --auto-bootstrap would start a second etcd cluster on it.
+# Unreachable nodes report stage "unknown"; topf apply aborts on them anyway.
+[tasks.talos-preflight]
+hide = true
+dir = "{{config_root}}/../talos"
+run = '''
+mise run //:log info "Checking controller state" stage "$MISE_TASK_NAME"
+if ! first="$(topf nodes --output yaml | yq '
+    map(select(.node.role == "control-plane"))
+    | select(.[0].machinestatus.stage == "maintenance")
+    | select(.[1:] | any_c(.machinestatus.stage != "maintenance" and .machinestatus.stage != "unknown"))
+    | .[0].node.host
+')"; then
+    mise run //:log fatal "Failed to query the nodes"
+fi
+if [[ -n "$first" ]]; then
+    mise run //:log fatal "Cluster is already bootstrapped; re-join the node with mise run //talos:apply-node $first" node "$first"
+fi
+'''
+
+# Nodes stay NotReady until the apps step installs the CNI
+[tasks.talos-apply]
+hide = true
+dir = "{{config_root}}/../talos"
+run = '''
+mise run //:log info "Applying talos config and bootstrapping" stage "$MISE_TASK_NAME"
+topf apply --auto-bootstrap --allow-not-ready --skip-post-apply-checks --confirm=false
+'''
+
+# Nodes stay Ready=False until the CNI is installed, so only their existence
+# is checked
+[tasks.apps-ready]
+hide = true
+run = '''
+mise run //:log info "Waiting for nodes to register" stage "$MISE_TASK_NAME"
+deadline=$((SECONDS + 600))
+until [[ -n "$(kubectl get nodes --output=name --request-timeout=10s 2>/dev/null)" ]]; do
+    if (( SECONDS >= deadline )); then
+        mise run //:log fatal "Timed out waiting for nodes to register"
+    fi
+    mise run //:log info "No nodes registered yet. Retrying in 5 seconds..."
+    sleep 5
+done
+'''
+
+[tasks.apps-namespaces]
+hide = true
+run = '''
+mise run //:log info "Applying namespaces" stage "$MISE_TASK_NAME"
+for dir in ../kubernetes/infra/*/ ../kubernetes/apps/*/; do
+    ns="$(basename "$dir")"
+    if kubectl create namespace "$ns" --dry-run=client -o yaml \
+            | kubectl apply --server-side --filename - &>/dev/null; then
+        mise run //:log info "Namespace applied" namespace "$ns"
+    else
+        mise run //:log fatal "Failed to apply namespace" namespace "$ns"
+    fi
+done
+'''
+
+[tasks.apps-secrets]
+hide = true
+run = '''
+mise run //:log info "Applying secrets" stage "$MISE_TASK_NAME"
+for secret in \
+    ../kubernetes/infra/flux-system/sops-age.sops.yaml \
+    ../kubernetes/components/sops/cluster-secrets.sops.yaml
+do
+    name="$(basename "$secret" .sops.yaml)"
+    if sops decrypt "$secret" \
+            | kubectl --namespace flux-system apply --server-side --filename - &>/dev/null; then
+        mise run //:log info "Secret applied" resource "$name"
+    else
+        mise run //:log fatal "Failed to apply secret" resource "$name"
+    fi
+done
+'''
+
+[tasks.apps-crds]
+hide = true
+run = '''
+mise run //:log info "Applying CRDs" stage "$MISE_TASK_NAME"
+if ! helmfile --file crds/helmfile.yaml template --quiet \
+        | yq eval-all --exit-status 'select(.kind == "CustomResourceDefinition")' \
+        | kubectl apply --server-side --force-conflicts --filename - &>/dev/null; then
+    mise run //:log fatal "Failed to apply CRDs" file crds/helmfile.yaml
+fi
+# renovate: datasource=github-releases depName=kubernetes-sigs/external-dns
+crd="https://raw.githubusercontent.com/kubernetes-sigs/external-dns/refs/tags/v0.24.0/config/crd/standard/dnsendpoints.externaldns.k8s.io.yaml"
+if ! kubectl apply --server-side --filename "$crd" &>/dev/null; then
+    mise run //:log fatal "Failed to apply CRDs" crd "$crd"
+fi
+'''
+
+[tasks.apps-helm]
+hide = true
+run = '''
+mise run //:log info "Applying Helm releases" stage "$MISE_TASK_NAME"
+if ! helmfile --file helmfile.yaml apply --hide-notes --skip-diff-on-install --suppress-diff --suppress-secrets; then
+    mise run //:log fatal "Failed to apply Helm releases"
+fi
+'''

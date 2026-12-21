@@ -53,8 +53,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 │   ├── control-plane/     # Control-plane patches (topf)
 │   └── topf.yaml          # Node definitions (topf)
 ├── bootstrap/             # Initial cluster bootstrap (Helmfile)
-├── scripts/               # Automation scripts
-└── .taskfiles/            # Task definitions for operations
+└── scripts/volsync/       # VolSync restore template
 ```
 
 ## 🛠️ Tech Stack
@@ -88,8 +87,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 - **[Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)** - Alert routing
 
 ### Development Tools
-- **[mise](https://mise.jdx.dev/)** - Tool version management
-- **[Task](https://taskfile.dev/)** - Task automation
+- **[mise](https://mise.jdx.dev/)** - Tool versions and tasks (`mise tasks` lists them)
 - **[Renovate](https://www.mend.io/renovate)** - Dependency automation
 
 ## 📦 Deployed Applications
@@ -123,8 +121,8 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 
 3. **Bootstrap Talos and Kubernetes** (generates `talos/secrets.sops.yaml` if missing):
    ```bash
-   task bootstrap:talos
-   task bootstrap:apps
+   mise run //bootstrap:talos
+   mise run //bootstrap:apps
    ```
 
 4. **Watch your cluster come online**:
@@ -137,7 +135,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 ### Cluster Management
 ```bash
 # Force Flux to sync from Git
-task reconcile
+mise run //kubernetes:reconcile
 
 # Check Flux status
 flux check
@@ -151,19 +149,19 @@ cilium status
 ### Talos Operations
 ```bash
 # Show pending config changes for all nodes
-task talos:diff
+mise run //talos:diff
 
 # Apply configuration to a node
-task talos:apply-node NODE=thinkctr01
+mise run //talos:apply-node thinkctr01
 
 # Upgrade Talos on a node (version from talos/topf.yaml)
-task talos:upgrade-node NODE=thinkctr01
+mise run //talos:upgrade-node thinkctr01
 
 # Upgrade Kubernetes version
-task talos:upgrade-k8s
+mise run //talos:upgrade-k8s
 
 # Reset cluster (use with caution!)
-task talos:reset
+mise run //talos:reset
 ```
 
 ## 🔐 Secrets Management
