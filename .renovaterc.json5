@@ -204,6 +204,7 @@
       ],
       datasourceTemplate: 'docker',
       depTypeTemplate: 'HelmChart',
+      packageNameTemplate: "{{{replace '^mirror\\.gcr\\.io/' 'docker.io/' depName}}}",
     },
   ],
 }
