@@ -13,7 +13,7 @@ spec:
     - ../../../../components/authelia
     - ../../../../components/volsync
   interval: 1h
-  path: ./kubernetes/apps/vaultwarden/vaultwarden/app
+  path: ./kubernetes/apps/security/vaultwarden/app
   postBuild:
     substitute:
       APP: *app
@@ -27,5 +27,5 @@ spec:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  targetNamespace: vaultwarden
+  targetNamespace: security
   wait: false

@@ -8,3 +8,4 @@ components:
 resources:
   - ./namespace.yaml
   - ./authelia/ks.yaml
+  - ./vaultwarden/ks.yaml
