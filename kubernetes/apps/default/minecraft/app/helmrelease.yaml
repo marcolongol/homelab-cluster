@@ -7,14 +7,11 @@ metadata:
 spec:
   interval: 10m
   chart:
+    kind: OCIRepository
     spec:
-      chart: minecraft
-      version: 5.4.1
-      sourceRef:
-        kind: HelmRepository
-        name: minecraft-server-charts
-        namespace: flux-system
-      interval: 15m
+      url: oci://ghcr.io/itzg/minecraft-server-charts/minecraft
+      ref:
+        tag: 5.4.1
   install:
     timeout: 15m
     remediation:

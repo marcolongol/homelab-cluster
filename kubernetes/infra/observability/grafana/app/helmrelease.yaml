@@ -7,14 +7,11 @@ metadata:
 spec:
   interval: 1h
   chart:
+    kind: OCIRepository
     spec:
-      chart: grafana
-      version: 8.15.0
-      sourceRef:
-        kind: HelmRepository
-        name: grafana
-        namespace: flux-system
-      interval: 15m
+      url: oci://ghcr.io/grafana-community/helm-charts/grafana
+      ref:
+        tag: 8.15.0
   install:
     remediation:
       retries: 3
