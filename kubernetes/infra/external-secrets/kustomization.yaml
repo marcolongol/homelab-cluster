@@ -5,7 +5,6 @@ kind: Kustomization
 namespace: external-secrets
 components:
   - ../../components/sops
-  - ../../components/repos/app-template
 resources:
   - ./namespace.yaml
   - ./onepassword-connect/ks.yaml
