@@ -12,13 +12,6 @@ spec:
       url: oci://ghcr.io/home-operations/charts/echo
       ref:
         tag: 0.2.7
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   values:
     replicaCount: 2
     config:

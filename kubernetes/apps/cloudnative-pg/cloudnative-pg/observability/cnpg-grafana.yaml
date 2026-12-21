@@ -12,10 +12,3 @@ spec:
       url: oci://ghcr.io/cloudnative-pg/grafana-dashboards/cluster
       ref:
         tag: 0.0.6
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: false
-    remediation:
-      retries: 3

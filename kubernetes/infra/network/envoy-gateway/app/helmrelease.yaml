@@ -12,16 +12,6 @@ spec:
       url: oci://mirror.gcr.io/envoyproxy/gateway-helm
       ref:
         tag: 1.10.1
-  install:
-    crds: CreateReplace
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    crds: CreateReplace
-    remediation:
-      strategy: rollback
-      retries: 3
   values:
     global:
       imageRegistry: mirror.gcr.io

@@ -14,13 +14,6 @@ spec:
       url: oci://codeberg.org/k8s-gateway/charts/k8s-gateway
       ref:
         tag: 4.0.1
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   postRenderers:
     - kustomize:
         patches:

@@ -12,13 +12,6 @@ spec:
       url: oci://registry.k8s.io/nfd/charts/node-feature-discovery
       ref:
         tag: 0.20.1
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   values:
     enableNodeFeatureApi: true
     master:

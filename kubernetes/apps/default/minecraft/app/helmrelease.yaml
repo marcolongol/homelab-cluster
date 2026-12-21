@@ -14,12 +14,6 @@ spec:
         tag: 5.4.1
   install:
     timeout: 15m
-    remediation:
-      retries: 5
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 5
   values:
     global:
       hostname: "minecraft.${SECRET_DOMAIN}"

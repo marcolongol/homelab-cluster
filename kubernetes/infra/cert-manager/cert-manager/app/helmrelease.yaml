@@ -12,13 +12,6 @@ spec:
       url: oci://quay.io/jetstack/charts/cert-manager
       ref:
         tag: v1.22.0
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   valuesFrom:
     - kind: ConfigMap
       name: cert-manager-values

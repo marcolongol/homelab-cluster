@@ -12,13 +12,6 @@ spec:
       url: oci://ghcr.io/stakater/charts/reloader
       ref:
         tag: 2.2.21
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   values:
     fullnameOverride: reloader
     reloader:

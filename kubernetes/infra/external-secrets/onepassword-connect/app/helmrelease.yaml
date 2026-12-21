@@ -24,13 +24,6 @@ spec:
         kind: HelmRepository
         name: 1password
         namespace: external-secrets
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   values:
     connect:
       ingress:

@@ -12,13 +12,6 @@ spec:
       url: oci://docker.gitea.com/charts/actions
       ref:
         tag: 0.1.4
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   values:
     enabled: true
     giteaRootURL: "http://gitea-http.default.svc.cluster.local:3000"

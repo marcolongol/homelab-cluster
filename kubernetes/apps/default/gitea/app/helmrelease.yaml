@@ -12,13 +12,6 @@ spec:
       url: oci://docker.gitea.com/charts/gitea
       ref:
         tag: 12.7.0
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   valuesFrom:
     - kind: Secret
       name: gitea-secret

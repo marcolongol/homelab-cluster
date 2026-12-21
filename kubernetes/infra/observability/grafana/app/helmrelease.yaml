@@ -12,13 +12,6 @@ spec:
       url: oci://ghcr.io/grafana-community/helm-charts/grafana
       ref:
         tag: 8.15.0
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   values:
     deploymentStrategy:
       type: Recreate

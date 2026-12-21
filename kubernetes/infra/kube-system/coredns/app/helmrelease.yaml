@@ -12,14 +12,6 @@ spec:
       url: oci://ghcr.io/coredns/charts/coredns
       ref:
         tag: 1.50.10
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      strategy: rollback
-      retries: 3
   valuesFrom:
     - kind: ConfigMap
       name: coredns-values

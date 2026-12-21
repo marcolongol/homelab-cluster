@@ -12,13 +12,6 @@ spec:
       url: oci://ghcr.io/spegel-org/helm-charts/spegel
       ref:
         tag: 0.8.3
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   valuesFrom:
     - kind: ConfigMap
       name: spegel-values
