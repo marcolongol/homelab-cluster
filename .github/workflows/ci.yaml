@@ -34,7 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,11 +62,54 @@ jobs:
           cat comment.md >> "$GITHUB_STEP_SUMMARY"
           if [[ -s diff.patch ]]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
 
-      - name: Add Comment
+      - name: Upload diff
         if: ${{ steps.diff.outputs.changed == 'true' }}
-        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flate-diff
+          path: comment.md
+          retention-days: 1
+
+  # Separate from the Flate job, so the bot credentials never share a job
+  # with the pull request's content
+  comment:
+    if: ${{ needs.flate.outputs.changed == 'true' }}
+    needs: flate
+    name: Flate - Comment
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Download diff
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: flate-diff
+
+      - name: Load secrets
+        id: op
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5
+        with:
+          export-env: false
+          # 1Password CLI has no Renovate datasource; bump manually
+          version: '2.42.0'
+        env:
+          OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
+          OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
+          BOT_APP_ID: op://homelab/GITHUB/GITHUB_APP_ID
+          BOT_APP_PRIVATE_KEY: op://homelab/GITHUB/GITHUB_APP_PRIVATE_KEY
+
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ steps.op.outputs.BOT_APP_ID }}
+          private-key: ${{ steps.op.outputs.BOT_APP_PRIVATE_KEY }}
+          permission-pull-requests: write
+          permission-issues: write
+
+      - name: Add Comment
         uses: mshick/add-pr-comment@ec328af66588ab8f77cdeb2c264f14aba45bbf59 # v3.12
         with:
+          repo-token: ${{ steps.app-token.outputs.token }}
           message-id: "${{ github.event.pull_request.number }}/kubernetes/flate"
           message-path: comment.md
           message-failure: Diff was not successful
