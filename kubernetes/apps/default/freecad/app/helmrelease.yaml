@@ -36,11 +36,11 @@ spec:
               requests:
                 cpu: 100m
                 memory: 128M
-                amd.com/gpu: 1
+                devic.es/dri: 1
               limits:
                 cpu: 2000m
                 memory: 4Gi
-                amd.com/gpu: 1
+                devic.es/dri: 1
     defaultPodOptions:
       nodeSelector:
         feature.node.kubernetes.io/custom-amd-gpu: "true"

@@ -77,12 +77,9 @@ spec:
 
       machine-learning:
         replicas: 1
-        strategy: Recreate
+        strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
-        pod:
-          nodeSelector:
-            feature.node.kubernetes.io/custom-amd-gpu: "true"
         containers:
           app:
             image:
@@ -105,9 +102,6 @@ spec:
               requests:
                 cpu: 100m
                 memory: 512Mi
-                amd.com/gpu: 1
-              limits:
-                amd.com/gpu: 1
 
       redis:
         replicas: 1
