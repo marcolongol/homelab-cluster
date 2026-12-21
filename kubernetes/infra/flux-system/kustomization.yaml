@@ -7,5 +7,6 @@ components:
   - ../../components/sops
 resources:
   - ./namespace.yaml
+  - ./sops-age.sops.yaml
   - ./flux-instance/ks.yaml
   - ./flux-operator/ks.yaml
