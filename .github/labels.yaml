@@ -1,23 +1,8 @@
 ---
-# Areas
-- name: area/bootstrap
-  color: "0e8a16"
-- name: area/docs
-  color: "0e8a16"
-- name: area/github
-  color: "0e8a16"
-- name: area/kubernetes
-  color: "0e8a16"
-- name: area/renovate
-  color: "0e8a16"
-- name: area/scripts
-  color: "0e8a16"
-- name: area/talos
-  color: "0e8a16"
-- name: area/templates
-  color: "0e8a16"
-- name: area/taskfile
-  color: "0e8a16"
+# Risk
+- name: risk/critical
+  color: "b60205"
+  description: "Never merges on its own: cluster infra or an app that keeps data"
 # Renovate Types
 - name: renovate/container
   color: "027fa0"
