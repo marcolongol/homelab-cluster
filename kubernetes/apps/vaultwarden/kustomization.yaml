@@ -4,7 +4,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: vaultwarden
 components:
-  - ../../components/common
+  - ../../components/sops
   - ../../components/repos/app-template
 resources:
+  - ./namespace.yaml
   - ./vaultwarden/ks.yaml
