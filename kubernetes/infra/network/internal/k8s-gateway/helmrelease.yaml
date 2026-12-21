@@ -20,6 +20,8 @@ metadata:
   name: k8s-gateway
 spec:
   interval: 1h
+  driftDetection:
+    mode: warn
   chartRef:
     kind: OCIRepository
     name: k8s-gateway
