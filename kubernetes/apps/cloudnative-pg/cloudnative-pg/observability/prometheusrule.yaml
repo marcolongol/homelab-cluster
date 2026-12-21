@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cloudnative-pg-replication
+spec:
+  groups:
+    - name: cloudnative-pg.replication
+      rules:
+        - alert: CNPGReplicaNotStreaming
+          expr: cnpg_pg_replication_in_recovery == 1 and on (pod) cnpg_pg_replication_is_wal_receiver_up == 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.pod }} is a replica but is not receiving WAL from the primary"
+        - alert: CNPGReplicaMissing
+          expr: |
+            count by (job) (cnpg_pg_replication_in_recovery == 1)
+              > on (job) sum by (job) (cnpg_pg_replication_streaming_replicas and on (pod) cnpg_pg_replication_in_recovery == 0)
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.job }}: the primary streams to fewer replicas than exist"
+        - alert: CNPGReplicationLagHigh
+          expr: cnpg_pg_replication_lag > 300 and on (pod) cnpg_pg_replication_in_recovery == 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }} is {{ $value | humanizeDuration }} behind the primary"
+        - alert: CNPGReplicationSlotInactive
+          expr: cnpg_pg_replication_slots_active == 0 and on (pod) cnpg_pg_replication_in_recovery == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }}: replication slot {{ $labels.slot_name }} is inactive"
+        - alert: CNPGRetainedWALHigh
+          expr: cnpg_pg_replication_slots_pg_wal_lsn_diff > 2 * 1024 * 1024 * 1024 and on (pod) cnpg_pg_replication_in_recovery == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }}: slot {{ $labels.slot_name }} retains {{ $value | humanize1024 }}B of WAL"
