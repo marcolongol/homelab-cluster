@@ -7,14 +7,11 @@ metadata:
 spec:
   interval: 1h
   chart:
+    kind: OCIRepository
     spec:
-      chart: gitea
-      version: 12.7.0
-      sourceRef:
-        kind: HelmRepository
-        name: gitea
-        namespace: flux-system
-      interval: 15m
+      url: oci://docker.gitea.com/charts/gitea
+      ref:
+        tag: 12.7.0
   install:
     remediation:
       retries: 3

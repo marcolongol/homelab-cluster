@@ -7,5 +7,4 @@ resources:
   - ./backube.yaml
   - ./cloudnative-pg.yaml
   - ./csi-driver-nfs.yaml
-  - ./gitea.yaml
   - ./openebs.yaml
