@@ -10,7 +10,7 @@ cni:
   # Required for pairing with Multus CNI
   exclusive: false
 cgroup:
-  automount:
+  autoMount:
     enabled: false
   hostRoot: /sys/fs/cgroup
 # NOTE: devices might need to be set if you have more than one active NIC on your hosts
@@ -35,9 +35,11 @@ l2announcements:
 loadBalancer:
   algorithm: maglev
   mode: "snat"
+  serviceTopology: true
 externalIPs:
   enabled: true
-localRedirectPolicy: true
+localRedirectPolicies:
+  enabled: true
 operator:
   dashboards:
     enabled: true
@@ -45,7 +47,7 @@ operator:
     enabled: true
     serviceMonitor:
       enabled: true
-  replicas: 1
+  replicas: 2
   rollOutPods: true
 prometheus:
   enabled: true
@@ -75,4 +77,4 @@ securityContext:
       - SYS_ADMIN
       - SYS_RESOURCE
 socketLB:
-  hostNamespaceOnly: true
+  enabled: true
