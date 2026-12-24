@@ -99,7 +99,7 @@ spec:
         storageSpec:
           volumeClaimTemplate:
             spec:
-              storageClassName: openebs-single
+              storageClassName: ceph-block
               resources:
                 requests:
                   storage: 50Gi

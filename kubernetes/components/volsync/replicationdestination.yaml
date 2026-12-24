@@ -11,10 +11,11 @@ spec:
     manual: restore-once
   restic:
     copyMethod: Snapshot
+    volumeSnapshotClassName: ceph-block
     accessModes:
       - ReadWriteOnce
-    storageClassName: openebs-single
-    cacheStorageClassName: openebs-single
+    storageClassName: ceph-block
+    cacheStorageClassName: ceph-block
     repository: "${APP}-volsync-secret"
     capacity: "${VOLSYNC_CAPACITY:=5Gi}"
     moverSecurityContext:

@@ -18,7 +18,7 @@ spec:
     persistence:
       enabled: true
       size: 1Gi
-      storageClassName: openebs-single
+      storageClassName: ceph-block
 
     route:
       main:

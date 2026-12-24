@@ -10,9 +10,10 @@ spec:
     schedule: "0 * * * *"
   restic:
     copyMethod: Snapshot
+    volumeSnapshotClassName: ceph-block
     pruneIntervalDays: 14
-    storageClassName: openebs-single
-    cacheStorageClassName: openebs-single
+    storageClassName: ceph-block
+    cacheStorageClassName: ceph-block
     cacheCapacity: ${VOLSYNC_CACHE_CAPACITY:=1Gi}
     repository: "${APP}-volsync-secret"
     moverSecurityContext:
