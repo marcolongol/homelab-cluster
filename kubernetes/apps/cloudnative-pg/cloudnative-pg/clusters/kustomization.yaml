@@ -5,3 +5,6 @@ kind: Kustomization
 resources:
   - ./cloudnative-pg.yaml
   - ./cloudnative-pg-immich.yaml
+  - ./externalsecret.yaml
+  - ./objectstore.yaml
+  - ./scheduledbackups.yaml

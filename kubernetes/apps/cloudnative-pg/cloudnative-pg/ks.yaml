@@ -69,6 +69,8 @@ spec:
   dependsOn:
     - name: cloudnative-pg
       namespace: cloudnative-pg
+    - name: cloudnative-pg-barman-cloud
+      namespace: cloudnative-pg
   interval: 1h
   path: ./kubernetes/apps/cloudnative-pg/cloudnative-pg/clusters
   postBuild:

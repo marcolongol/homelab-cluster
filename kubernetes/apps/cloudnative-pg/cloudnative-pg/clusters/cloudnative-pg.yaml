@@ -25,6 +25,12 @@ spec:
   superuserSecret:
     name: cloudnative-pg-secret
 
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: versitygw
+
   monitoring:
     enablePodMonitor: true
 

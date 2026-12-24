@@ -45,3 +45,10 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.pod }}: slot {{ $labels.slot_name }} retains {{ $value | humanize1024 }}B of WAL"
+        - alert: CNPGWALArchivingFailing
+          expr: cnpg_pg_stat_archiver_last_failed_time > cnpg_pg_stat_archiver_last_archived_time
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }} cannot archive WAL: backups are stale and WAL is piling up on its disk"
