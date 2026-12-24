@@ -16,7 +16,7 @@ spec:
 
   storage:
     size: 10Gi
-    storageClass: openebs-hostpath
+    storageClass: miroir-local
 
   enableSuperuserAccess: true
 
