@@ -26,7 +26,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 - **Split DNS**: Internal and external DNS with k8s-gateway and external-dns
 - **Secure Remote Access**: Cloudflare Tunnel for safe external access
 - **Comprehensive Monitoring**: Prometheus and Grafana for observability
-- **Distributed Storage**: OpenEBS Mayastor for high-performance replicated storage
+- **Distributed Storage**: Rook Ceph with three copies of every volume
 
 ## 🗂️ Repository Structure
 
@@ -41,7 +41,8 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 │   │   ├── flux-system/   # Flux operator and instance
 │   │   ├── kube-system/   # Core system services (Cilium, CoreDNS, etc.)
 │   │   ├── network/       # Envoy Gateway, DNS, Cloudflare Tunnel
-│   │   ├── storage/       # OpenEBS, NFS drivers, Volsync
+│   │   ├── rook-ceph/     # Ceph operator, CSI drivers, cluster
+│   │   ├── storage/       # OpenEBS hostpath, NFS drivers, Volsync
 │   │   └── observability/ # Prometheus, Grafana monitoring
 │   ├── apps/              # User applications
 │   │   ├── cloudnative-pg/ # PostgreSQL operator and clusters
@@ -67,7 +68,8 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 - **[SOPS](https://github.com/getsops/sops)** - Encrypted secrets management
 
 ### Storage
-- **[OpenEBS Mayastor](https://openebs.io/)** - High-performance distributed storage
+- **[Rook Ceph](https://rook.io/)** - Replicated block, shared filesystem and S3 storage
+- **[OpenEBS](https://openebs.io/)** - Node-local volumes for Postgres
 - **[csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs)** - NFS persistent volumes
 - **[Volsync](https://volsync.readthedocs.io/)** - PVC backup and replication
 
@@ -206,7 +208,7 @@ Patch and minor updates merge automatically after a 3-day hold. Majors, critical
 Access Grafana dashboards for:
 - Cluster health and resource usage
 - Cilium network metrics
-- OpenEBS storage performance
+- Ceph and OpenEBS storage
 - Application-specific metrics
 - Prometheus alerts
 

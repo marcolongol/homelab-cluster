@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: snapshot-controller
+spec:
+  interval: 30m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/piraeusdatastore/helm-charts/snapshot-controller
+      ref:
+        tag: 5.4.1
+  values:
+    # The openebs chart installs the snapshot CRDs, without the group ones.
+    installCRDs: false
+    controller:
+      args:
+        featureGates: CSIVolumeGroupSnapshot=false
+      serviceMonitor:
+        create: true
+    webhook:
+      enabled: false

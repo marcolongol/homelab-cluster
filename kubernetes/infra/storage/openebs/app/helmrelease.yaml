@@ -51,35 +51,6 @@ spec:
           volumeSnapshots:
             enabled: false
 
-    # Refer to https://github.com/openebs/mayastor-extensions/blob/v2.7.3/chart/values.yaml for complete set of values.
-    mayastor:
-      csi:
-        node:
-          initContainers:
-            enabled: true
-      localpv-provisioner:
-        enabled: false
-      jaeger:
-        enabled: false
-      loki-stack:
-        enabled: false
-      obs:
-        callhome:
-          enabled: false
-      etcd:
-        localpvScConfig:
-          enabled: false
-        persistence:
-          storageClass: "openebs-hostpath"
-      storageClass:
-        enabled: false
-      io_engine:
-        nvme:
-          tcp:
-            maxQueueDepth: 128
-            maxQpairsPerCtrlr: 128
-        cpuCount: 1
-
     engines:
       local:
         lvm:
@@ -88,4 +59,4 @@ spec:
           enabled: false
       replicated:
         mayastor:
-          enabled: true
+          enabled: false

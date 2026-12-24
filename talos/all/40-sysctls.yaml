@@ -28,7 +28,6 @@ params:
   net.netfilter.nf_conntrack_buckets: "262144" # Connection tracking buckets
 
   # Memory management
-  vm.nr_hugepages: "2048" # OpenEBS (existing)
   vm.swappiness: "10" # Reduce swapping (good for ZFS)
   vm.vfs_cache_pressure: "50" # Balance VFS cache
   vm.dirty_ratio: "15" # Dirty memory ratio

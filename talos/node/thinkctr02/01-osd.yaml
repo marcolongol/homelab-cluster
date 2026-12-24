@@ -1,9 +1,0 @@
----
-apiVersion: v1alpha1
-kind: RawVolumeConfig
-name: osd
-provisioning:
-  diskSelector:
-    match: disk.model == "Samsung SSD 990 PRO 1TB"
-  minSize: 500GiB
-  grow: true
