@@ -104,6 +104,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 - **[Actual Budget](https://actualbudget.org/)** - Personal finance tracking
 - **[OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)** - 3D printing slicer
 - **[FreeCAD](https://www.freecad.org/)** - CAD modeling application
+- **[Syncthing](https://syncthing.net/)** - File sync between machines
 - **[Authelia](https://www.authelia.com/)** - SSO authentication server
 - **[CloudNative-PG](https://cloudnative-pg.io/)** - PostgreSQL operator for databases
 

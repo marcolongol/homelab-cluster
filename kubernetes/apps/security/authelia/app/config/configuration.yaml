@@ -92,6 +92,11 @@ access_control:
       subject:
         - "group:freecad_users"
     - domain:
+        - "syncthing.${SECRET_DOMAIN}"
+      policy: two_factor
+      subject:
+        - "group:syncthing_users"
+    - domain:
         - "paperless.${SECRET_DOMAIN}"
       policy: bypass
       resources:

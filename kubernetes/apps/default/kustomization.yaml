@@ -14,5 +14,6 @@ resources:
   - ./gitea/ks.yaml
   - ./orcaslicer/ks.yaml
   - ./freecad/ks.yaml
+  - ./syncthing/ks.yaml
   - ./homepage/ks.yaml
   - ./immich/ks.yaml
