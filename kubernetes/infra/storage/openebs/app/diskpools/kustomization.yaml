@@ -5,4 +5,3 @@ kind: Kustomization
 resources:
   - ./thinkctr01-pool.yaml
   - ./thinkctr02-pool.yaml
-  - ./thinkctr03-pool.yaml

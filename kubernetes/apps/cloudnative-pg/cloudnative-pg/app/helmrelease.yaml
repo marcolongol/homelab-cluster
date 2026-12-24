@@ -12,6 +12,17 @@ spec:
       url: oci://ghcr.io/cloudnative-pg/charts/cloudnative-pg
       ref:
         tag: 0.30.0
+  postRenderers:
+    - kustomize:
+        patches:
+          # The cloudnative-pg Cluster shares this ServiceAccount and disables its token.
+          - target:
+              kind: Deployment
+              name: cloudnative-pg
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: true
   values:
     crds:
       create: true
