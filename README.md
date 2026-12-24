@@ -42,7 +42,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 │   │   ├── kube-system/   # Core system services (Cilium, CoreDNS, etc.)
 │   │   ├── network/       # Envoy Gateway, DNS, Cloudflare Tunnel
 │   │   ├── rook-ceph/     # Ceph operator, CSI drivers, cluster
-│   │   ├── storage/       # OpenEBS hostpath, NFS drivers, Volsync
+│   │   ├── storage/       # miroir, NFS drivers, Volsync
 │   │   └── observability/ # Prometheus, Grafana monitoring
 │   ├── apps/              # User applications
 │   │   ├── cloudnative-pg/ # PostgreSQL operator and clusters
@@ -69,7 +69,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 
 ### Storage
 - **[Rook Ceph](https://rook.io/)** - Replicated block, shared filesystem and S3 storage
-- **[OpenEBS](https://openebs.io/)** - Node-local volumes for Postgres
+- **[miroir](https://miroir.home-operations.com/)** - Node-local volumes for Postgres
 - **[csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs)** - NFS persistent volumes
 - **[Volsync](https://volsync.readthedocs.io/)** - PVC backup and replication
 
@@ -208,7 +208,7 @@ Patch and minor updates merge automatically after a 3-day hold. Majors, critical
 Access Grafana dashboards for:
 - Cluster health and resource usage
 - Cilium network metrics
-- Ceph and OpenEBS storage
+- Ceph and miroir storage
 - Application-specific metrics
 - Prometheus alerts
 

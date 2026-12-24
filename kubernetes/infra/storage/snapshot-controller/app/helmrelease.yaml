@@ -13,8 +13,8 @@ spec:
       ref:
         tag: 5.4.1
   values:
-    # The openebs chart installs the snapshot CRDs, without the group ones.
-    installCRDs: false
+    # Deleting these CRDs deletes every VolumeSnapshot.
+    keepCRDs: true
     controller:
       args:
         featureGates: CSIVolumeGroupSnapshot=false
