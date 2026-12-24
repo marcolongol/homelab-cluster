@@ -24,7 +24,7 @@ spec:
               repository: lscr.io/linuxserver/freecad
               tag: 1.0.1-ls86@sha256:13f83ba0b82aa7490924068d7e01e995d45846a9b3ded278a7107abf72c7d40e
             env:
-              TZ: America/Los_Angeles
+              TZ: America/New_York
               PUID: "1000"
               PGID: "1000"
               DRINODE: /dev/dri/renderD128

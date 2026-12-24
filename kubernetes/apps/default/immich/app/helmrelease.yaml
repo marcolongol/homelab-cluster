@@ -56,7 +56,7 @@ spec:
               REDIS_HOSTNAME: immich-redis
               REDIS_PORT: "6379"
               IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
-              TZ: America/Los_Angeles
+              TZ: America/New_York
             probes:
               liveness:
                 enabled: true
