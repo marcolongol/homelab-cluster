@@ -10,4 +10,5 @@ resources:
   - ./namespace.yaml
   - ./csi-driver-nfs/ks.yaml
   - ./openebs/ks.yaml
+  - ./versitygw/ks.yaml
   - ./volsync/ks.yaml
