@@ -19,7 +19,7 @@ params:
   net.ipv4.tcp_keepalive_time: "600" # TCP keepalive time
   net.ipv4.tcp_keepalive_intvl: "60" # TCP keepalive interval
   net.ipv4.tcp_keepalive_probes: "3" # TCP keepalive probes
-  net.ipv4.ip_local_port_range: "1024 65535" # Port range for outbound connections
+  net.ipv4.tcp_slow_start_after_idle: "0" # Preserve congestion window after idle
   net.ipv4.tcp_fin_timeout: "30" # FIN timeout
   net.ipv4.tcp_max_syn_backlog: "8192" # SYN backlog
 

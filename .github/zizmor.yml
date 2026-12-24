@@ -1,0 +1,7 @@
+---
+rules:
+  ref-version-mismatch:
+    ignore:
+      # Pinned to a commit on main of marcolongol/.github, which moves between Renovate runs
+      - claude.yaml
+      - renovate.yaml

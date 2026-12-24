@@ -1,6 +1,6 @@
 # 🏠 Homelab Kubernetes Cluster
 
-[![CI](https://img.shields.io/github/actions/workflow/status/marcolongol/homelab-cluster/flux-local.yaml?branch=main&label=CI&style=flat-square)](https://github.com/marcolongol/homelab-cluster/actions/workflows/flux-local.yaml?query=branch%3Amain)
+[![CI](https://img.shields.io/github/actions/workflow/status/marcolongol/homelab-cluster/ci.yaml?branch=main&label=CI&style=flat-square)](https://github.com/marcolongol/homelab-cluster/actions/workflows/ci.yaml?query=branch%3Amain)
 [![License](https://img.shields.io/github/license/marcolongol/homelab-cluster?style=flat-square)](LICENSE)
 [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot&style=flat-square)](https://github.com/marcolongol/homelab-cluster/issues/419)
 
