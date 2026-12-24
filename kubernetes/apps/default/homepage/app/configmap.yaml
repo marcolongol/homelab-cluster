@@ -54,9 +54,9 @@ data:
           hour12: false
 
     - openmeteo:
-        label: Seattle
-        latitude: 47.6062
-        longitude: -122.3321
+        label: Victor
+        latitude: 42.98
+        longitude: -77.41
         units: imperial
         cache: 5
 
