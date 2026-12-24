@@ -34,19 +34,20 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 .
 ├── kubernetes/
 │   ├── flux/              # Flux GitOps configuration
-│   │   ├── cluster/       # Main Kustomizations (meta, infra, apps)
-│   │   └── meta/          # Helm/OCI repositories
+│   │   └── cluster/       # Main Kustomizations (infra, apps)
 │   ├── infra/             # Infrastructure components
 │   │   ├── cert-manager/  # TLS certificate management
 │   │   ├── external-secrets/ # 1Password integration
+│   │   ├── flux-system/   # Flux operator and instance
 │   │   ├── kube-system/   # Core system services (Cilium, CoreDNS, etc.)
-│   │   ├── network/       # Ingress controllers, DNS, Cloudflare Tunnel
+│   │   ├── network/       # Envoy Gateway, DNS, Cloudflare Tunnel
 │   │   ├── storage/       # OpenEBS, NFS drivers, Volsync
 │   │   └── observability/ # Prometheus, Grafana monitoring
 │   ├── apps/              # User applications
-│   │   ├── default/       # Main apps (Minecraft, Paperless, Nexus, etc.)
-│   │   ├── authelia/      # Authentication server
-│   │   └── cloudnative-pg/ # PostgreSQL operator
+│   │   ├── cloudnative-pg/ # PostgreSQL operator and clusters
+│   │   ├── default/       # Main apps (Immich, Paperless, Gitea, etc.)
+│   │   ├── gitea-runner/  # Gitea Actions runner
+│   │   └── security/      # Authelia, Vaultwarden
 │   └── components/        # Reusable Kustomize components
 ├── talos/                 # Talos Linux configuration
 │   ├── all/               # Patches for every node (topf)
@@ -71,8 +72,8 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 - **[Volsync](https://volsync.readthedocs.io/)** - PVC backup and replication
 
 ### Networking & Access
-- **[ingress-nginx](https://kubernetes.github.io/ingress-nginx/)** - Internal and external ingress
-- **[k8s-gateway](https://github.com/ori-edge/k8s_gateway)** - Internal DNS for services
+- **[Envoy Gateway](https://gateway.envoyproxy.io/)** - Internal and external gateways (Gateway API)
+- **[k8s-gateway](https://codeberg.org/k8s-gateway)** - Internal DNS for services
 - **[external-dns](https://github.com/kubernetes-sigs/external-dns)** - Cloudflare DNS automation
 - **[Cloudflare Tunnel](https://www.cloudflare.com/products/tunnel/)** - Secure external access
 
@@ -93,7 +94,10 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 ## 📦 Deployed Applications
 
 - **[Paperless-NGX](https://github.com/paperless-ngx/paperless-ngx)** - Document management system
-- **[Minecraft Server](https://www.minecraft.net/)** - Multiplayer game server
+- **[Immich](https://immich.app/)** - Photo and video management
+- **[Gitea](https://about.gitea.com/)** - Git hosting, with an Actions runner
+- **[Vaultwarden](https://github.com/dani-garcia/vaultwarden)** - Password manager
+- **[Homepage](https://gethomepage.dev/)** - Application dashboard
 - **[Nexus3](https://www.sonatype.com/products/nexus-repository)** - Repository manager
 - **[Actual Budget](https://actualbudget.org/)** - Personal finance tracking
 - **[OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)** - 3D printing slicer
@@ -166,7 +170,7 @@ mise run //talos:reset
 
 ## 🔐 Secrets Management
 
-All secrets are encrypted using SOPS with age encryption before being committed to Git. The private age key is stored locally at `./age.key` and never committed.
+All secrets are encrypted using SOPS (age and PGP) before being committed to Git. The private age key is stored locally at `./age.key` and never committed.
 
 - **Cluster secrets**: `kubernetes/components/sops/cluster-secrets.sops.yaml`
 - **External secrets**: Synced from 1Password via External Secrets Operator
@@ -177,9 +181,10 @@ All secrets are encrypted using SOPS with age encryption before being committed 
 ### GitOps with Flux
 Flux continuously monitors this Git repository and automatically applies changes to the cluster. The reconciliation hierarchy:
 
-1. **cluster-meta** - Helm/OCI repositories and Git sources
-2. **cluster-infra** - Infrastructure components (depends on meta)
-3. **cluster-apps** - Applications (depends on infra)
+1. **cluster-infra** - Infrastructure components
+2. **cluster-apps** - Applications (depends on infra)
+
+Each HelmRelease defines its own chart source inline.
 
 ### Dependency Updates with Renovate
 Renovate automatically creates pull requests for:
@@ -188,11 +193,12 @@ Renovate automatically creates pull requests for:
 - GitHub Actions
 - Tool versions
 
-Auto-merge is enabled for patch and minor updates after a 3-day hold period.
+Patch and minor updates merge automatically after a 3-day hold. Majors, critical infrastructure and apps that keep data wait for manual review.
 
 ### GitHub Actions
 - **Renovate**: Runs hourly to check for dependency updates
-- **Flux-Local**: Validates and previews changes in pull requests
+- **CI**: Renders and diffs Flux changes with flate, and lints workflows with zizmor
+- **Claude**: Reviews pull requests
 - **Label Sync**: Manages repository labels
 
 ## 📊 Monitoring
@@ -210,7 +216,7 @@ Access Grafana dashboards for:
 Configure your home DNS server to forward queries for your domain to the k8s-gateway IP. This enables accessing services via friendly DNS names on your local network.
 
 ### External DNS (Internet)
-external-dns automatically creates Cloudflare DNS records for services with the `external` ingress class. Cloudflare Tunnel provides secure access without exposing ports.
+external-dns automatically creates Cloudflare DNS records for HTTPRoutes attached to the `envoy-external` gateway. Cloudflare Tunnel provides secure access without exposing ports.
 
 ## 🙏 Acknowledgments
 
