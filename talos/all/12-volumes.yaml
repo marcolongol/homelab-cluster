@@ -1,13 +1,26 @@
 ---
+# Talos 1.14 mounts /var nosuid,nodev for new configs; live /var has neither. Keep parity for the format
+# migration (hostPath volumes under /var, e.g. openebs-hostpath, inherit these options).
 apiVersion: v1alpha1
 kind: VolumeConfig
 name: EPHEMERAL
 provisioning:
   diskSelector:
     match: disk.model == "Samsung SSD 990 PRO 1TB"
-  minSize: 300GiB
-  maxSize: 300GiB
+  minSize: 145GiB
+  maxSize: 150GiB
   grow: false
+mount:
+  secure: false
+---
+apiVersion: v1alpha1
+kind: RawVolumeConfig
+name: miroir
+provisioning:
+  diskSelector:
+    match: disk.model == "Samsung SSD 990 PRO 1TB"
+  minSize: 145GiB
+  maxSize: 150GiB
 ---
 apiVersion: v1alpha1
 kind: RawVolumeConfig
