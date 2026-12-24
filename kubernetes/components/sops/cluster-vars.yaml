@@ -3,6 +3,7 @@ kind: ConfigMap
 metadata:
   name: cluster-vars
 data:
+  TIMEZONE: America/New_York
   CONFIG_OPNSENSE_IP_ADDRESS: 10.0.0.1
   CONFIG_NAS_IP_ADDRESS: 10.0.0.4
   CONFIG_NAS_DEFAULT_SHARE: "/volume1/Shared"
