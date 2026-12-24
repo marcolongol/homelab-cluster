@@ -1,6 +1,5 @@
 ---
-# Talos 1.14 mounts /var nosuid,nodev for new configs; live /var has neither. Keep parity for the format
-# migration (hostPath volumes under /var, e.g. openebs-hostpath, inherit these options).
+# Talos 1.14 mounts /var nosuid,nodev for new configs; keep the older behavior, which hostPath volumes inherit.
 apiVersion: v1alpha1
 kind: VolumeConfig
 name: EPHEMERAL
