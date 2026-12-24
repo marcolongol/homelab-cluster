@@ -1,0 +1,19 @@
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: discord
+spec:
+  route:
+    receiver: discord
+    matchers:
+      - name: alertname
+        matchType: "!~"
+        value: Watchdog|InfoInhibitor
+  receivers:
+    - name: discord
+      discordConfigs:
+        - apiURL:
+            name: alertmanager-discord
+            key: webhook-url
+          sendResolved: true

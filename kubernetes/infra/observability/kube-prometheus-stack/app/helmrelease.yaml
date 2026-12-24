@@ -24,6 +24,9 @@ spec:
     cleanPrometheusOperatorObjectNames: true
 
     alertmanager:
+      alertmanagerSpec:
+        alertmanagerConfigMatcherStrategy:
+          type: None
       route:
         main:
           enabled: true
