@@ -1,25 +1,54 @@
 {
   "uid": "comin",
-  "title": "comin",
-  "tags": ["nixos"],
+  "title": "NixOS deployments",
+  "description": "What comin deploys to each NixOS machine, and how long it takes.",
+  "tags": ["nixos", "comin"],
   "schemaVersion": 39,
   "time": {
-    "from": "now-7d",
+    "from": "now-30d",
     "to": "now"
   },
   "refresh": "1m",
+  "templating": {
+    "list": [
+      {
+        "name": "machine",
+        "label": "Machine",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(comin_build_info, instance)",
+          "refId": "v",
+          "qryType": 1
+        },
+        "definition": "label_values(comin_build_info, instance)",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
   "panels": [
     {
       "id": 1,
       "type": "stat",
-      "title": "Deployment",
+      "title": "Out of date",
+      "description": "Machines not yet running the newest commit that any machine has deployed.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 5,
-        "w": 12,
+        "h": 4,
+        "w": 5,
         "x": 0,
         "y": 0
       },
@@ -29,36 +58,17 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (last_over_time({__name__=\"comin_last_deployment_failed\"}[$__range]))",
-          "legendFormat": "{{instance}}",
           "refId": "A",
-          "instant": true
+          "expr": "count((max by (instance) (((max by (instance, commit_id, status) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range])) == on (instance) group_left () max by (instance) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range]))) > bool 0) and on (commit_id) topk(1, max by (commit_id) (last_over_time(comin_deployment_ended_timestamp_seconds[$__range])))) or max by (instance) ((max by (instance, commit_id, status) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range])) == on (instance) group_left () max by (instance) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range])))) * 0) == 0)",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"]
-        }
-      },
       "fieldConfig": {
         "defaults": {
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "OK",
-                  "color": "green"
-                },
-                "1": {
-                  "text": "Failed",
-                  "color": "red"
-                }
-              }
-            }
-          ],
+          "unit": "short",
+          "noValue": "0",
           "color": {
             "mode": "thresholds"
           },
@@ -70,27 +80,98 @@
                 "value": null
               },
               {
-                "color": "red",
+                "color": "orange",
                 "value": 1
               }
             ]
           }
         },
         "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Online now",
+      "description": "Machines that sent metrics in the last 5 minutes. Laptops are often asleep, so offline isn't a fault.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 5,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "count(up{job=\"comin\",instance=~\"$machine\"})",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
       }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "Reboot",
+      "title": "Failing",
+      "description": "Machines whose last fetch, evaluation, build or deployment failed.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 5,
-        "w": 12,
-        "x": 12,
+        "h": 4,
+        "w": 4,
+        "x": 9,
         "y": 0
       },
       "targets": [
@@ -99,19 +180,656 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (last_over_time(comin_need_to_reboot[$__range]))",
-          "legendFormat": "{{instance}}",
           "refId": "A",
-          "instant": true
+          "expr": "count(max by (instance) ({__name__=~\"comin_last_(fetch|eval|build|deployment)_failed\",instance=~\"$machine\"}) == 1)",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
         }
       ],
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "reduceOptions": {
-          "calcs": ["lastNotNull"]
-        }
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
       },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Deployments",
+      "description": "Commits deployed in the selected time range, counted per machine.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 13,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "count(count by (instance, commit_id) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range])))",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Typical deployment time",
+      "description": "Median time from starting the evaluation to finishing the switch.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "quantile(0.5, sum by (instance, commit_id) (round(last_over_time(comin_deployment_duration_seconds{instance=~\"$machine\"}[$__range]))))",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dthms",
+          "noValue": "–",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Machines",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "description": "Restart: comin sets this when an update, such as a new kernel, only takes effect after a restart.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "commit",
+          "expr": "(max by (instance, commit_id, status) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range])) == on (instance) group_left () max by (instance) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range]))) * 1000",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "sync",
+          "expr": "max by (instance) (((max by (instance, commit_id, status) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range])) == on (instance) group_left () max by (instance) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range]))) > bool 0) and on (commit_id) topk(1, max by (commit_id) (last_over_time(comin_deployment_ended_timestamp_seconds[$__range])))) or max by (instance) ((max by (instance, commit_id, status) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range])) == on (instance) group_left () max by (instance) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range])))) * 0",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "seen",
+          "expr": "max by (instance) (max_over_time(timestamp(up{job=\"comin\",instance=~\"$machine\"})[$__range:5m])) * 1000",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "took",
+          "expr": "sum by (instance) (round(last_over_time(comin_deployment_duration_seconds{instance=~\"$machine\"}[$__range])) and on (instance, commit_id) (max by (instance, commit_id, status) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range])) == on (instance) group_left () max by (instance) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range]))))",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "failing",
+          "expr": "max by (instance) (last_over_time({__name__=~\"comin_last_(fetch|eval|build|deployment)_failed\",instance=~\"$machine\"}[$__range]))",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "reboot",
+          "expr": "max by (instance) (last_over_time(comin_need_to_reboot{instance=~\"$machine\"}[$__range]))",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "instance",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Time": true,
+              "status": true
+            },
+            "indexByName": {
+              "instance": 0,
+              "Value #failing": 1,
+              "Value #seen": 2,
+              "commit_id": 3,
+              "Value #sync": 4,
+              "Value #commit": 5,
+              "Value #took": 6,
+              "Value #reboot": 7
+            },
+            "renameByName": {
+              "instance": "Machine",
+              "Value #failing": "Health",
+              "Value #seen": "Last seen",
+              "commit_id": "Commit",
+              "Value #sync": "Version",
+              "Value #commit": "Deployed",
+              "Value #took": "Took",
+              "Value #reboot": "Restart"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Machine"
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "–",
+          "custom": {
+            "align": "left",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Health"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "● Healthy",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "▲ Failing",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last seen"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Deployed"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Commit"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^(.{7}).*$",
+                      "result": {
+                        "text": "$1",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open commit on GitHub",
+                    "url": "https://github.com/marcolongol/nix-config/commit/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Version"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Behind",
+                        "color": "orange",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Latest",
+                        "color": "green",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Took"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dthms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Restart"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "–",
+                        "color": "text",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Restart needed",
+                        "color": "orange",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "cellHeight": "md",
+        "showHeader": true
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Deployment time: $machine",
+      "description": "Each bar is a deployment. Evaluate: work out what changed. Build: download or build it. Switch: activate it on the machine.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "repeat": "machine",
+      "repeatDirection": "h",
+      "maxPerRow": 3,
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 10
+      },
+      "maxDataPoints": 60,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "eval",
+          "expr": "max by (instance) (max_over_time(comin_deployment_duration_seconds{instance=~\"$machine\",phase=\"eval\"}[$__interval]))",
+          "legendFormat": "Evaluate",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "build",
+          "expr": "max by (instance) (max_over_time(comin_deployment_duration_seconds{instance=~\"$machine\",phase=\"build\"}[$__interval]))",
+          "legendFormat": "Build",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "switch",
+          "expr": "max by (instance) (max_over_time(comin_deployment_duration_seconds{instance=~\"$machine\",phase=\"switch\"}[$__interval]))",
+          "legendFormat": "Switch",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dthms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMax": 60,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Evaluate"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Build"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Switch"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00a888"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "state-timeline",
+      "title": "Health over time",
+      "description": "Green: healthy. Red: a fetch, evaluation, build or deployment is failing. Gaps mean the machine was off, asleep or away from home.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "maxDataPoints": 300,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (instance) ({__name__=~\"comin_last_(fetch|eval|build|deployment)_failed\",instance=~\"$machine\"})",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "mappings": [
@@ -119,12 +837,14 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "Not needed",
-                  "color": "green"
+                  "text": "Healthy",
+                  "color": "green",
+                  "index": 0
                 },
                 "1": {
-                  "text": "Needed",
-                  "color": "red"
+                  "text": "Failing",
+                  "color": "red",
+                  "index": 1
                 }
               }
             }
@@ -144,24 +864,44 @@
                 "value": 1
               }
             ]
+          },
+          "custom": {
+            "fillOpacity": 70,
+            "lineWidth": 0,
+            "insertNulls": false,
+            "spanNulls": false
           }
         },
         "overrides": []
+      },
+      "options": {
+        "rowHeight": 0.6,
+        "showValue": "never",
+        "mergeValues": true,
+        "alignValue": "left",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
       }
     },
     {
-      "id": 4,
+      "id": 9,
       "type": "table",
-      "title": "Deployed commit",
+      "title": "Recent deployments",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
+        "h": 10,
+        "w": 24,
         "x": 0,
-        "y": 5
+        "y": 25
       },
       "targets": [
         {
@@ -169,72 +909,238 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance, commit_id, status) (comin_deployment_info)",
-          "legendFormat": "{{instance}}",
-          "refId": "A",
+          "refId": "ended",
+          "expr": "max by (instance, commit_id, status) (last_over_time(comin_deployment_ended_timestamp_seconds{instance=~\"$machine\"}[$__range])) * 1000",
+          "legendFormat": "__auto",
           "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "eval",
+          "expr": "max by (instance, commit_id) (round(last_over_time(comin_deployment_duration_seconds{instance=~\"$machine\",phase=\"eval\"}[$__range])))",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "build",
+          "expr": "max by (instance, commit_id) (round(last_over_time(comin_deployment_duration_seconds{instance=~\"$machine\",phase=\"build\"}[$__range])))",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "switch",
+          "expr": "max by (instance, commit_id) (round(last_over_time(comin_deployment_duration_seconds{instance=~\"$machine\",phase=\"switch\"}[$__range])))",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "total",
+          "expr": "sum by (instance, commit_id) (round(last_over_time(comin_deployment_duration_seconds{instance=~\"$machine\"}[$__range])))",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false,
           "format": "table"
         }
       ],
       "transformations": [
         {
+          "id": "merge",
+          "options": {}
+        },
+        {
           "id": "organize",
           "options": {
             "excludeByName": {
-              "Time": true,
-              "Value": true
+              "Time": true
+            },
+            "indexByName": {
+              "Value #ended": 0,
+              "instance": 1,
+              "commit_id": 2,
+              "status": 3,
+              "Value #total": 4,
+              "Value #eval": 5,
+              "Value #build": 6,
+              "Value #switch": 7
             },
             "renameByName": {
+              "Value #ended": "Finished",
               "instance": "Machine",
               "commit_id": "Commit",
-              "status": "Status"
+              "status": "Result",
+              "Value #eval": "Evaluate",
+              "Value #build": "Build",
+              "Value #switch": "Switch",
+              "Value #total": "Total"
             }
           }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
-      "options": {}
-    },
-    {
-      "id": 5,
-      "type": "timeseries",
-      "title": "Failures",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 5
-      },
-      "targets": [
+        },
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "{__name__=~\"comin_last_(fetch|eval|build|deployment)_failed\"}",
-          "legendFormat": "{{instance}} {{__name__}}",
-          "refId": "A"
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Finished",
+                "desc": true
+              }
+            ]
+          }
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "noValue": "–",
+          "unit": "dthms",
+          "decimals": 0,
           "min": 0,
-          "max": 1,
           "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "stepAfter"
+            "align": "left"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Finished"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              },
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Commit"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^(.{7}).*$",
+                      "result": {
+                        "text": "$1",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open commit on GitHub",
+                    "url": "https://github.com/marcolongol/nix-config/commit/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Result"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "done": {
+                        "text": "● Deployed",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "failed": {
+                        "text": "▲ Failed",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total"
+            },
+            "properties": [
+              {
+                "id": "fieldMinMax",
+                "value": true
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 420
+              }
+            ]
+          }
+        ]
       },
-      "options": {}
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      }
     }
   ]
 }

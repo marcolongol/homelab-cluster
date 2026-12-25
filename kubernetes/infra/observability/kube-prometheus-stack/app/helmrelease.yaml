@@ -97,6 +97,8 @@ spec:
         serviceMonitorSelectorNilUsesHelmValues: false
         enableAdminAPI: true
         enableRemoteWriteReceiver: true
+        tsdb:
+          outOfOrderTimeWindow: 7d # laptops send late
         walCompression: true
         retention: 30d
         retentionSize: 50GB
