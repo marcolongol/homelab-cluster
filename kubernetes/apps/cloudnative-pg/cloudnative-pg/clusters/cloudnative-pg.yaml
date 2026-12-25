@@ -7,14 +7,8 @@ metadata:
 spec:
   instances: 3
 
-  imageName: ghcr.io/cloudnative-pg/postgis:17-3.4
-  bootstrap:
-    initdb:
-      postInitTemplateSQL:
-        - CREATE EXTENSION postgis;
-        - CREATE EXTENSION postgis_topology;
-        - CREATE EXTENSION fuzzystrmatch;
-        - CREATE EXTENSION postgis_tiger_geocoder;
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-standard-trixie
+  primaryUpdateMethod: switchover
 
   storage:
     size: 30Gi
@@ -48,6 +42,10 @@ spec:
     podAntiAffinityType: required
 
   postgresql:
+    synchronous:
+      method: any
+      number: 1
+      dataDurability: preferred
     parameters:
       max_connections: "300"
       shared_buffers: 512MB
