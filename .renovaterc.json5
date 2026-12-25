@@ -76,6 +76,26 @@
       addLabels: ["risk/critical"],
     },
     {
+      description: "Postgres images restart the databases, so they stay manual",
+      matchPackageNames: [
+        "ghcr.io/cloudnative-pg/postgresql",
+        "ghcr.io/tensorchord/cloudnative-vectorchord",
+      ],
+      automerge: false,
+      addLabels: ["risk/critical"],
+    },
+    {
+      description: "A new Postgres major is a migration, not an image update",
+      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      description: "Tags are <postgres>-<vectorchord>; stay on the same Postgres major",
+      matchPackageNames: ["ghcr.io/tensorchord/cloudnative-vectorchord"],
+      versioning: "regex:^(?<compatibility>\\d+)\\.(?<minor>\\d+)-(?<patch>\\d+)\\.(?<build>\\d+)\\.(?<revision>\\d+)$",
+    },
+    {
       description: "CRDs applied by the bootstrap script stay manual",
       matchFileNames: ["bootstrap/mise.toml", "bootstrap/crds/helmfile.yaml"],
       automerge: false,
@@ -139,6 +159,13 @@
         "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)",
       ],
       datasourceTemplate: "{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}",
+    },
+    {
+      description: "Process CloudNativePG cluster images",
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml$/"],
+      matchStrings: ["\\n\\s+imageName: (?<depName>[^\\s:]+):(?<currentValue>\\S+)"],
+      datasourceTemplate: "docker",
     },
     {
       // Renovate's flux manager only reads `chartRef` or HelmChart templates,
