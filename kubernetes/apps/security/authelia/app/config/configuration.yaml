@@ -47,6 +47,9 @@ session:
   expiration: 1h
   inactivity: 15m
   remember_me: 1M
+  redis:
+    host: authelia-valkey
+    port: 6379
   cookies:
     - domain: ${SECRET_DOMAIN}
       authelia_url: https://auth.${SECRET_DOMAIN}
