@@ -23,6 +23,7 @@ spec:
     cephClusterSpec:
       security:
         cephx:
+          allowedCiphers: [aes256k]
           csi:
             keyRotationPolicy: KeyGeneration
             keyGeneration: 2
