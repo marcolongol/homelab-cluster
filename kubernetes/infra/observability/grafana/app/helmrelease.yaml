@@ -11,7 +11,7 @@ spec:
     spec:
       url: oci://ghcr.io/grafana-community/helm-charts/grafana
       ref:
-        tag: 8.15.0
+        tag: 15.5.4
   values:
     deploymentStrategy:
       type: Recreate
