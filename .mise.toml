@@ -32,7 +32,7 @@ TALOS_DIR = "{{config_root}}/talos"
 "aqua:siderolabs/talos" = "1.14.8"
 "aqua:yannh/kubeconform" = "0.8.0"
 "aqua:zizmorcore/zizmor" = "1.33.1"
-"github:oxc-project/oxc" = { version = "0.83.0", version_prefix = "oxfmt_v", matching_regex = "^oxfmt-", rename_exe = "oxfmt" }
+"github:oxc-project/oxc" = { version = "0.84.0", version_prefix = "oxfmt_v", matching_regex = "^oxfmt-", rename_exe = "oxfmt" }
 
 [monorepo]
 config_roots = ["bootstrap", "kubernetes", "talos"]
