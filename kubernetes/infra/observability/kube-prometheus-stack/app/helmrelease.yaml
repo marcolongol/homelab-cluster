@@ -75,6 +75,7 @@ spec:
             gethomepage.dev/description: "Metrics & Monitoring"
             gethomepage.dev/widget.type: "prometheus"
             gethomepage.dev/widget.url: "http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090"
+            gethomepage.dev/pod-selector: "app.kubernetes.io/name=prometheus"
           hostnames:
             - prometheus.${SECRET_DOMAIN}
           parentRefs:
