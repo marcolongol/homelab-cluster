@@ -96,6 +96,7 @@ spec:
         scrapeConfigSelectorNilUsesHelmValues: false
         serviceMonitorSelectorNilUsesHelmValues: false
         enableAdminAPI: true
+        enableRemoteWriteReceiver: true
         walCompression: true
         retention: 30d
         retentionSize: 50GB

@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: comin
+spec:
+  groups:
+    - name: comin
+      rules:
+        - alert: CominFailed
+          expr: max by (instance) ({__name__=~"comin_last_(fetch|eval|build|deployment)_failed"}) == 1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "comin on {{ $labels.instance }} has been failing for 30 minutes"
+        - alert: CominBranchRefused
+          expr: max by (instance) (comin_branch_refused) == 1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "comin on {{ $labels.instance }} refuses the main branch, so it no longer deploys. Was it force-pushed?"

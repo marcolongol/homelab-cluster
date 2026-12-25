@@ -6,6 +6,16 @@ resources:
   - ./alertmanagerconfig.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+  - ./httproute.yaml
+  - ./prometheusrule.yaml
+configMapGenerator:
+  - name: comin-dashboard
+    files:
+      - ./dashboards/comin.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
 patches:
   - target:
       kind: SecurityPolicy
