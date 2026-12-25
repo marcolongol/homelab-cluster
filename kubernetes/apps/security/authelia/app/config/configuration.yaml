@@ -167,6 +167,10 @@ identity_providers:
     cors:
       endpoints: [authorization, token, revocation, introspection]
       allowed_origins_from_client_redirect_uris: true
+    claims_policies:
+      # Grafana sets the role from the ID token and ignores groups that only come from userinfo.
+      grafana:
+        id_token: [email, name, groups, preferred_username]
     clients:
       - client_name: Actual
         # docker run --rm authelia/authelia:latest authelia crypto rand --length 72 --charset rfc3986
@@ -209,6 +213,7 @@ identity_providers:
         client_id: '{{ env "GRAFANA_OIDC_CLIENT_ID" }}'
         client_secret: '{{ env "GRAFANA_OIDC_CLIENT_HASHED_SECRET" }}'
         public: false
+        claims_policy: grafana
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
         redirect_uris: ["https://grafana.${SECRET_DOMAIN}/login/generic_oauth"]

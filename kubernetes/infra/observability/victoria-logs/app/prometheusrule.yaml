@@ -9,7 +9,7 @@ spec:
     - name: victoria-logs
       rules:
         - alert: LogsNotArriving
-          expr: absent(sum(rate(vl_rows_ingested_total[15m])) > 0)
+          expr: absent(sum(rate(vl_rows_ingested_total{job="victoria-logs-server"}[15m])) > 0)
           for: 15m
           labels:
             severity: warning
