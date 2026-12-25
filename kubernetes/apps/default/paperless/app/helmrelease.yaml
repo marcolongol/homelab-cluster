@@ -36,9 +36,10 @@ spec:
           app:
             image:
               repository: ghcr.io/paperless-ngx/paperless-ngx
-              tag: 2.20.15
+              tag: 3.6.3
             envFrom: *envFrom
             env:
+              PAPERLESS_DBENGINE: postgresql
               PAPERLESS_URL: https://paperless.${SECRET_DOMAIN}
               PAPERLESS_PORT: &port 8000
               PAPERLESS_TIME_ZONE: ${TIMEZONE}
@@ -53,13 +54,14 @@ spec:
               PAPERLESS_DATA_DIR: /data/paperless/data
               PAPERLESS_MEDIA_ROOT: /data/paperless/media
               # Folder Importer
-              PAPERLESS_CONSUMER_POLLING: 60
+              PAPERLESS_CONSUMER_POLLING_INTERVAL: 60
+              PAPERLESS_CONSUMER_DELETE_DUPLICATES: true
               PAPERLESS_CONSUMER_RECURSIVE: true
               PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS: true
               # OCR
               PAPERLESS_OCR_LANGUAGE: eng
               PAPERLESS_OCR_LANGUAGES: "eng por"
-              PAPERLESS_OCR_ENABLED: true
+              PAPERLESS_ARCHIVE_FILE_GENERATION: always
               # Redis
               PAPERLESS_REDIS: redis://paperless-redis:6379
             probes:
@@ -70,7 +72,7 @@ spec:
               startup:
                 enabled: true
                 spec:
-                  failureThreshold: 30
+                  failureThreshold: 120
                   periodSeconds: 5
             resources:
               requests:
