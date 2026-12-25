@@ -27,4 +27,4 @@ releases:
   - name: prometheus-operator-crds
     namespace: observability
     chart: prometheus-community/prometheus-operator-crds
-    version: 27.0.1
+    version: 34.0.0
