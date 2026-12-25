@@ -34,7 +34,7 @@ spec:
           app:
             image:
               repository: vaultwarden/server
-              tag: 1.37.5
+              tag: 1.38.0
             env:
               DOMAIN: "https://vault.${SECRET_DOMAIN}"
               SIGNUPS_ALLOWED: "false"
