@@ -8,19 +8,18 @@ Welcome to my personal homelab Kubernetes cluster repository! This is a producti
 
 ## 📋 Overview
 
-This repository contains the complete infrastructure-as-code for my homelab Kubernetes cluster. Everything is managed declaratively through Git, automatically synchronized via Flux CD, with secrets encrypted using SOPS and age.
+This repository contains the complete infrastructure-as-code for my homelab Kubernetes cluster. Everything is managed declaratively through Git, automatically synchronized via Flux CD, with secrets encrypted using SOPS.
 
 **Cluster Details:**
 
 - **Nodes**: 3 control plane nodes (all capable of running workloads)
-- **OS**: Talos Linux v1.14.8
-- **Kubernetes**: v1.36.8
-- **CNI**: Cilium v1.20.5 (eBPF-based networking)
+- **OS**: Talos Linux (Talos and Kubernetes versions are in [`talos/topf.yaml`](talos/topf.yaml))
+- **CNI**: Cilium (eBPF-based networking)
 
 ## ✨ Features
 
 - **GitOps Workflow**: Flux CD automatically syncs cluster state from this Git repository
-- **Encrypted Secrets**: All secrets encrypted with SOPS and age encryption
+- **Encrypted Secrets**: All secrets encrypted with SOPS (age and PGP)
 - **Immutable OS**: Talos Linux provides a secure, minimal attack surface
 - **High Availability**: 3-node control plane with virtual IP for API endpoint
 - **Automated Updates**: Renovate bot keeps dependencies up-to-date
@@ -55,8 +54,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 │   ├── all/               # Patches for every node (topf)
 │   ├── control-plane/     # Control-plane patches (topf)
 │   └── topf.yaml          # Node definitions (topf)
-├── bootstrap/             # Initial cluster bootstrap (Helmfile)
-└── scripts/volsync/       # VolSync restore template
+└── bootstrap/             # Initial cluster bootstrap (Helmfile)
 ```
 
 ## 🛠️ Tech Stack
@@ -87,7 +85,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 
 - **[Authelia](https://www.authelia.com/)** - Authentication and authorization
 - **[External Secrets](https://external-secrets.io/)** - 1Password integration
-- **Age encryption** - SOPS encryption backend
+- **age and PGP** - SOPS encryption backends
 
 ### Monitoring
 
@@ -109,7 +107,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 - **[Homepage](https://gethomepage.dev/)** - Application dashboard
 - **[Nexus3](https://www.sonatype.com/products/nexus-repository)** - Repository manager
 - **[Actual Budget](https://actualbudget.org/)** - Personal finance tracking
-- **[OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)** - 3D printing slicer
+- **[OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer)** - 3D printing slicer
 - **[FreeCAD](https://www.freecad.org/)** - CAD modeling application
 - **[Syncthing](https://syncthing.net/)** - File sync between machines
 - **[Authelia](https://www.authelia.com/)** - SSO authentication server
@@ -119,20 +117,20 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 
 ### Prerequisites
 
-- 3 bare-metal nodes or VMs (minimum 4 cores, 16GB RAM, 256GB disk each)
+- 3 bare-metal nodes or VMs (minimum 4 cores and 16GB RAM each), with a system disk and a 1TB NVMe drive for Ceph, Postgres and Talos data
 - A Cloudflare account with a domain
 - Basic knowledge of Kubernetes, Git, and YAML
 
 ### Setup
 
-1. **Install tools** using mise:
+1. **Install tools and Git hooks** using mise:
 
     ```bash
     mise trust
     mise install
     ```
 
-2. **Define the nodes** in `talos/topf.yaml` and their patches in `talos/all/` and `talos/control-plane/`
+2. **Define the nodes** in `talos/topf.yaml` and their patches in `talos/all/` and `talos/control-plane/`. The disks in `00-install.yaml` and `12-volumes.yaml` are specific to this hardware
 
 3. **Bootstrap Talos and Kubernetes** (generates `talos/secrets.sops.yaml` if missing):
 
@@ -172,14 +170,28 @@ mise run //talos:diff
 # Apply configuration to a node
 mise run //talos:apply-node thinkctr01
 
+# Save an etcd snapshot before an upgrade
+mise run //talos:etcd-snapshot
+
 # Upgrade Talos on a node (version from talos/topf.yaml)
 mise run //talos:upgrade-node thinkctr01
 
-# Upgrade Kubernetes version
+# Upgrade Kubernetes (version from talos/topf.yaml)
 mise run //talos:upgrade-k8s
 
 # Reset cluster (use with caution!)
 mise run //talos:reset
+```
+
+### Backups
+
+```bash
+# Back up an app now (VolSync also does this every hour)
+mise run //kubernetes:volsync-snapshot paperless
+
+# Check a restore without stopping the app, then restore the previous snapshot
+mise run //kubernetes:volsync-restore paperless 1 --dry-run
+mise run //kubernetes:volsync-restore paperless 1
 ```
 
 ## 🔐 Secrets Management
@@ -188,7 +200,7 @@ All secrets are encrypted using SOPS (age and PGP) before being committed to Git
 
 - **Cluster secrets**: `kubernetes/components/sops/cluster-secrets.sops.yaml`
 - **External secrets**: Synced from 1Password via External Secrets Operator
-- **Encryption**: Only `data` and `stringData` fields are encrypted; metadata remains visible
+- **Encryption**: Kubernetes secrets keep their metadata visible, and only `data` and `stringData` are encrypted. `talos/secrets.sops.yaml` is fully encrypted
 
 ## 🤖 Automation
 
@@ -245,7 +257,7 @@ This repository is based on the excellent [onedr0p/cluster-template](https://git
 
 ## 📄 License
 
-This repository is available for reference and learning purposes. Feel free to learn from it and adapt it to your own needs!
+[MIT](LICENSE). Feel free to learn from it and adapt it to your own needs!
 
 ---
 

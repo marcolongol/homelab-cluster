@@ -51,31 +51,63 @@ description = "Restore an app from a previous snapshot"
 usage = '''
 arg "<app>" help="App name (ReplicationSource name)"
 arg "<previous>" help="How many snapshots back to restore (restic's previous)"
+flag "--dry-run" help="Check the restore without stopping the app"
 flag "--ns <ns>" help="Namespace" default="default"
 '''
 run = '''
-export NS="${usage_ns}" APP="${usage_app}" PREVIOUS="${usage_previous}"
-rs() { kubectl --namespace "$NS" get "replicationsources/$APP" --output=jsonpath="$1"; }
-export CLAIM="$(rs '{.spec.sourcePVC}')"
-export STORAGE_CLASS_NAME="$(rs '{.spec.restic.storageClassName}')"
-export PUID="$(rs '{.spec.restic.moverSecurityContext.runAsUser}')"
-export PGID="$(rs '{.spec.restic.moverSecurityContext.runAsGroup}')"
+ns="${usage_ns}" app="${usage_app}"
+source="$(kubectl --namespace "$ns" get replicationsources "$app" --output json)"
+rs() { jq --exit-status --raw-output "$1" <<< "$source"; }
+claim="$(rs .spec.sourcePVC)"
+storage_class="$(rs .spec.restic.storageClassName)"
+puid="$(rs .spec.restic.moverSecurityContext.runAsUser)"
+pgid="$(rs .spec.restic.moverSecurityContext.runAsGroup)"
 controller=statefulset
-kubectl --namespace "$NS" get deployment "$APP" &>/dev/null && controller=deployment
+kubectl --namespace "$ns" get deployment "$app" &>/dev/null && controller=deployment
+# The controller's own selector: the app name label also matches helper pods
+# such as Redis, which keep running
+selector="$(kubectl --namespace "$ns" get "$controller/$app" --output json \
+    | jq --raw-output '.spec.selector.matchLabels | to_entries | map("\(.key)=\(.value)") | join(",")')"
 
-flux --namespace "$NS" suspend kustomization "$APP"
-flux --namespace "$NS" suspend helmrelease "$APP"
-kubectl --namespace "$NS" scale "$controller/$APP" --replicas 0
-kubectl --namespace "$NS" wait pod --for=delete --selector="app.kubernetes.io/name=$APP" --timeout=5m
+manifest="$(cat <<EOF
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationDestination
+metadata:
+  name: $app-manual
+spec:
+  trigger:
+    manual: restore-once
+  restic:
+    repository: $app-volsync-secret
+    destinationPVC: $claim
+    copyMethod: Direct
+    storageClassName: $storage_class
+    previous: ${usage_previous}
+    moverSecurityContext:
+      runAsUser: $puid
+      runAsGroup: $pgid
+      fsGroup: $pgid
+    enableFileDeletion: true
+    cleanupCachePVC: true
+    cleanupTempPVC: true
+EOF
+)"
+# Reject a bad restore before stopping the app
+kubectl --namespace "$ns" apply --server-side --dry-run=server --filename - <<< "$manifest"
+if [[ "${usage_dry_run:-false}" == "true" ]]; then exit 0; fi
 
-minijinja-cli --env "{{config_root}}/../scripts/volsync/replicationdestination.yaml.j2" \
-    | kubectl --namespace "$NS" apply --server-side --filename -
-until kubectl --namespace "$NS" get "job/volsync-dst-$APP-manual" &>/dev/null; do sleep 5; done
-kubectl --namespace "$NS" wait "job/volsync-dst-$APP-manual" --for=condition=complete --timeout=120m
-kubectl --namespace "$NS" delete replicationdestination "$APP-manual"
+flux --namespace "$ns" suspend kustomization "$app"
+flux --namespace "$ns" suspend helmrelease "$app"
+kubectl --namespace "$ns" scale "$controller/$app" --replicas 0
+kubectl --namespace "$ns" wait pod --for=delete --selector="$selector" --timeout=5m
 
-flux --namespace "$NS" resume kustomization "$APP"
-flux --namespace "$NS" resume helmrelease "$APP"
-flux --namespace "$NS" reconcile helmrelease "$APP" --force
-kubectl --namespace "$NS" wait pod --for=condition=ready --selector="app.kubernetes.io/name=$APP" --timeout=5m
+kubectl --namespace "$ns" apply --server-side --filename - <<< "$manifest"
+until kubectl --namespace "$ns" get "job/volsync-dst-$app-manual" &>/dev/null; do sleep 5; done
+kubectl --namespace "$ns" wait "job/volsync-dst-$app-manual" --for=condition=complete --timeout=120m
+kubectl --namespace "$ns" delete replicationdestination "$app-manual"
+
+flux --namespace "$ns" resume kustomization "$app"
+flux --namespace "$ns" resume helmrelease "$app"
+flux --namespace "$ns" reconcile helmrelease "$app" --force
+kubectl --namespace "$ns" wait pod --for=condition=ready --selector="$selector" --timeout=5m
 '''

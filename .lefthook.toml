@@ -8,7 +8,7 @@ run = "mise run //:check-sops {staged_files}"
 
 [pre-commit.commands.format-mise]
 glob = [".mise.toml"]
-run = "mise fmt"
+run = "mise fmt && mise lock && git add mise.lock"
 stage_fixed = true
 
 [pre-commit.commands.format-oxfmt]

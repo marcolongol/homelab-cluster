@@ -4,18 +4,13 @@ monorepo_root = true
 KUBECONFIG = "{{config_root}}/kubeconfig"
 SOPS_AGE_KEY_FILE = "{{config_root}}/age.key"
 TALOSCONFIG = "{{config_root}}/talos/talosconfig"
-BOOTSTRAP_DIR = "{{config_root}}/bootstrap"
-KUBERNETES_DIR = "{{config_root}}/kubernetes"
 ROOT_DIR = "{{config_root}}"
-SCRIPTS_DIR = "{{config_root}}/scripts"
-TALOS_DIR = "{{config_root}}/talos"
 
 [tools]
 "github:postfinance/topf" = "v0.7.0"
 "aqua:cilium/cilium-cli" = "0.20.3"
 "aqua:cli/cli" = "2.108.0"
 "aqua:cloudflare/cloudflared" = "2026.12.2"
-"aqua:cue-lang/cue" = "0.18.1"
 "aqua:evilmartians/lefthook" = "2.3.3"
 "aqua:FiloSottile/age" = "1.4.0"
 "aqua:charmbracelet/gum" = "2.0.2"
@@ -30,12 +25,18 @@ TALOS_DIR = "{{config_root}}/talos"
 "aqua:koalaman/shellcheck" = "0.12.0"
 "aqua:mikefarah/yq" = "4.55.1"
 "aqua:siderolabs/talos" = "1.15.0"
-"aqua:yannh/kubeconform" = "0.8.0"
 "aqua:zizmorcore/zizmor" = "1.33.1"
 "github:oxc-project/oxc" = { version = "0.84.0", version_prefix = "oxfmt_v", matching_regex = "^oxfmt-", rename_exe = "oxfmt" }
 
 [monorepo]
 config_roots = ["bootstrap", "kubernetes", "talos"]
+
+[settings]
+lockfile_platforms = ["linux-x64"]
+
+[task_config]
+cascade = true
+shell = "bash -euo pipefail -c"
 
 [tasks.log]
 hide = true
