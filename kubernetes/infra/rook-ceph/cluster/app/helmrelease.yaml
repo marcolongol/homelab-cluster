@@ -21,6 +21,14 @@ spec:
     toolbox:
       enabled: true
     cephClusterSpec:
+      security:
+        cephx:
+          csi:
+            keyRotationPolicy: KeyGeneration
+            keyGeneration: 2
+            # Mounted volumes keep using the previous key until they are remounted.
+            keepPriorKeyCountMax: 1
+            keyType: aes256k
       resources:
         mon:
           requests:
