@@ -74,6 +74,9 @@ spec:
         labelValue: "1"
         searchNamespace: ALL
 
+    plugins:
+      - victoriametrics-logs-datasource@0.36.1
+
     datasources:
       datasources.yaml:
         apiVersion: 1
@@ -84,3 +87,8 @@ spec:
             url: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
             access: proxy
             isDefault: true
+          - name: VictoriaLogs
+            type: victoriametrics-logs-datasource
+            uid: victoria-logs
+            url: http://victoria-logs-server.observability.svc.cluster.local:9428
+            access: proxy

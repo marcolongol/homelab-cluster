@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-logs
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/victoriametrics/helm-charts/victoria-logs-single
+      ref:
+        tag: 0.13.15
+  values:
+    fullnameOverride: victoria-logs
+    server:
+      retentionPeriod: 14d
+      retentionDiskSpaceUsage: 16GiB
+      persistentVolume:
+        size: 20Gi
+        storageClassName: ceph-block
+      resources:
+        requests:
+          cpu: 50m
+          memory: 256Mi
+        limits:
+          memory: 1Gi
+      serviceMonitor:
+        enabled: true
+    dashboards:
+      enabled: true
+      labels:
+        grafana_dashboard: "1"

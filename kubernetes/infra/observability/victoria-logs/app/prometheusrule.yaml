@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: victoria-logs
+spec:
+  groups:
+    - name: victoria-logs
+      rules:
+        - alert: LogsNotArriving
+          expr: absent(sum(rate(vl_rows_ingested_total[15m])) > 0)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "VictoriaLogs has received no logs for at least 15 minutes"
