@@ -26,6 +26,7 @@ spec:
                 value: false
   values:
     fullnameOverride: k8s-gateway
+    replicaCount: 2
     serviceType: LoadBalancer
     service:
       annotations:
