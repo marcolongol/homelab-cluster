@@ -41,6 +41,7 @@ spec:
             env:
               PAPERLESS_DBENGINE: postgresql
               PAPERLESS_URL: https://paperless.${SECRET_DOMAIN}
+              PAPERLESS_ALLOWED_HOSTS: paperless-app.default.svc.cluster.local
               PAPERLESS_PORT: &port 8000
               PAPERLESS_TIME_ZONE: ${TIMEZONE}
               PAPERLESS_APPS: "allauth.socialaccount.providers.openid_connect"
