@@ -9,6 +9,8 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  components:
+    - ../../../../components/authelia
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
@@ -18,6 +20,8 @@ spec:
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
+    substitute:
+      APP: *app
   prune: true
   retryInterval: 2m
   sourceRef:

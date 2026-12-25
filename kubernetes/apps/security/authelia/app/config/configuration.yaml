@@ -75,6 +75,12 @@ access_control:
         - "homepage.${SECRET_DOMAIN}"
       policy: two_factor
     - domain:
+        - "prometheus.${SECRET_DOMAIN}"
+        - "alertmanager.${SECRET_DOMAIN}"
+      policy: two_factor
+      subject:
+        - "group:administrators"
+    - domain:
         - "immich.${SECRET_DOMAIN}"
       policy: two_factor
       subject:

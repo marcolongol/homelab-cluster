@@ -6,3 +6,16 @@ resources:
   - ./alertmanagerconfig.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+patches:
+  - target:
+      kind: SecurityPolicy
+    patch: |-
+      - op: replace
+        path: /spec/targetRefs
+        value:
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
+            name: kube-prometheus-stack-prometheus
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
+            name: kube-prometheus-stack-alertmanager
