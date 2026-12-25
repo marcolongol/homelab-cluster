@@ -7,7 +7,7 @@ metadata:
 spec:
   instances: 3
 
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16.9-0.4.3
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16.15-1.1.1
   bootstrap:
     initdb:
       postInitTemplateSQL:
@@ -46,6 +46,10 @@ spec:
     podAntiAffinityType: required
 
   postgresql:
+    synchronous:
+      method: any
+      number: 1
+      dataDurability: preferred
     parameters:
       max_connections: "100"
       shared_buffers: 128MB
