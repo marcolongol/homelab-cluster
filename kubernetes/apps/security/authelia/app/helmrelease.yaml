@@ -20,7 +20,33 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         initContainers:
+          ldap-tls:
+            image:
+              repository: mirror.gcr.io/envoyproxy/envoy
+              tag: v1.40.2
+            args:
+              [
+                "-c",
+                "/etc/envoy/envoy.yaml",
+                "--concurrency",
+                "1",
+                "--disable-hot-restart",
+                "-l",
+                "warning",
+              ]
+            restartPolicy: Always
+            resources:
+              requests:
+                cpu: 5m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
           init-db:
+            dependsOn: ldap-tls
             image:
               repository: ghcr.io/home-operations/postgres-init
               tag: 18.7
@@ -136,6 +162,16 @@ spec:
           - path: /config/configuration.yaml
             subPath: configuration.yaml
             readOnly: true
+      envoy:
+        enabled: true
+        type: configMap
+        name: authelia-config
+        advancedMounts:
+          authelia:
+            ldap-tls:
+              - path: /etc/envoy/envoy.yaml
+                subPath: envoy.yaml
+                readOnly: true
       logo:
         enabled: true
         type: configMap

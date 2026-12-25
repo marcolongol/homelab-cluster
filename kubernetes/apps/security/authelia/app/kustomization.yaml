@@ -12,5 +12,6 @@ configMapGenerator:
   - name: authelia-config
     files:
       - ./config/configuration.yaml
+      - ./config/envoy.yaml
 generatorOptions:
   disableNameSuffixHash: true

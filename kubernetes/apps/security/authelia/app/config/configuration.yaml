@@ -23,7 +23,8 @@ authentication_backend:
   refresh_interval: 1m
   ldap:
     implementation: custom
-    address: ldap://ldap.${SECRET_DOMAIN}:389
+    # Envoy in this pod encrypts the connection to the NAS
+    address: ldap://127.0.0.1:3890
     timeout: 5s
     start_tls: false
     additional_users_dn: cn=users
