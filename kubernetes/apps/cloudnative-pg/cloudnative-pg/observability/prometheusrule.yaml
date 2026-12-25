@@ -52,3 +52,12 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.pod }} cannot archive WAL: backups are stale and WAL is piling up on its disk"
+        - alert: CNPGBackupTooOld
+          expr: |
+            time() - max by (job) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp) > 36 * 3600
+              or max by (job) (cnpg_collector_up) unless on (job) barman_cloud_cloudnative_pg_io_last_available_backup_timestamp
+          for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.job }} has no full backup from the last 36 hours"

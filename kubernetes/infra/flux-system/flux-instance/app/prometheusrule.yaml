@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: flux
+spec:
+  groups:
+    - name: flux
+      rules:
+        - alert: FluxResourceNotReady
+          expr: max by (exported_namespace, kind, name) (flux_resource_info{ready!="True", suspended!="True"}) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} has not been ready for 15 minutes"
+        - alert: FluxMetricsMissing
+          expr: absent(flux_resource_info)
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Flux reports no resources, so failed deployments go unnoticed"

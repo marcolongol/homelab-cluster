@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: volsync
+spec:
+  groups:
+    - name: volsync
+      rules:
+        - alert: VolSyncBackupFailing
+          expr: max by (obj_namespace, obj_name) (volsync_volume_out_of_sync{role="source"}) == 1
+          for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: "Backup {{ $labels.obj_namespace }}/{{ $labels.obj_name }} has not completed on schedule for over an hour"
+        - alert: VolSyncMetricsMissing
+          expr: absent(volsync_volume_out_of_sync)
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "VolSync reports no backups, so failed ones go unnoticed"
