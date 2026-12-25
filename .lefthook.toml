@@ -1,0 +1,7 @@
+# Without this, git commits unchecked when it cannot find lefthook
+assert_lefthook_installed = true
+
+[pre-commit.commands.check-sops]
+glob = ["*.sops.*"]
+exclude = [".sops.yaml"]
+run = "mise run //:check-sops {staged_files}"

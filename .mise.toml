@@ -16,6 +16,7 @@ TALOS_DIR = "{{config_root}}/talos"
 "aqua:cli/cli" = "2.108.0"
 "aqua:cloudflare/cloudflared" = "2026.12.2"
 "aqua:cue-lang/cue" = "0.18.1"
+"aqua:evilmartians/lefthook" = "2.3.3"
 "aqua:FiloSottile/age" = "1.4.0"
 "aqua:charmbracelet/gum" = "2.0.2"
 "aqua:fluxcd/flux2" = "2.10.2"
@@ -36,3 +37,6 @@ config_roots = ["bootstrap", "kubernetes", "talos"]
 [tasks.log]
 hide = true
 run = "gum log -t rfc3339 -s -l"
+
+[hooks]
+postinstall = "lefthook install"
