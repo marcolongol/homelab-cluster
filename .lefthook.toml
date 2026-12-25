@@ -5,3 +5,22 @@ assert_lefthook_installed = true
 glob = ["*.sops.*"]
 exclude = [".sops.yaml"]
 run = "mise run //:check-sops {staged_files}"
+
+[pre-commit.commands.format-mise]
+glob = [".mise.toml"]
+run = "mise fmt"
+stage_fixed = true
+
+[pre-commit.commands.format-oxfmt]
+glob = ["*.json", "*.json5", "*.md", "*.toml", "*.yaml", "*.yml"]
+exclude = [".mise.toml", "**/*.sops.*", "*.sops.*"]
+run = "mise exec -- oxfmt --no-error-on-unmatched-pattern {staged_files}"
+stage_fixed = true
+
+[pre-commit.commands.shellcheck]
+glob = ["*.sh"]
+run = "mise exec -- shellcheck {staged_files}"
+
+[pre-commit.commands.zizmor]
+glob = [".github/workflows/*.yaml"]
+run = "mise exec -- zizmor --offline {staged_files}"

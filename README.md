@@ -11,6 +11,7 @@ Welcome to my personal homelab Kubernetes cluster repository! This is a producti
 This repository contains the complete infrastructure-as-code for my homelab Kubernetes cluster. Everything is managed declaratively through Git, automatically synchronized via Flux CD, with secrets encrypted using SOPS and age.
 
 **Cluster Details:**
+
 - **Nodes**: 3 control plane nodes (all capable of running workloads)
 - **OS**: Talos Linux v1.14.8
 - **Kubernetes**: v1.36.8
@@ -61,6 +62,7 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 ## 🛠️ Tech Stack
 
 ### Core Infrastructure
+
 - **[Talos Linux](https://www.talos.dev/)** - Immutable Kubernetes OS
 - **[Flux](https://fluxcd.io/)** - GitOps continuous delivery
 - **[Cilium](https://cilium.io/)** - eBPF-based networking and security
@@ -68,28 +70,33 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 - **[SOPS](https://github.com/getsops/sops)** - Encrypted secrets management
 
 ### Storage
+
 - **[Rook Ceph](https://rook.io/)** - Replicated block, shared filesystem and S3 storage
 - **[miroir](https://miroir.home-operations.com/)** - Node-local volumes for Postgres
 - **[csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs)** - NFS persistent volumes
 - **[Volsync](https://volsync.readthedocs.io/)** - PVC backup and replication
 
 ### Networking & Access
+
 - **[Envoy Gateway](https://gateway.envoyproxy.io/)** - Internal and external gateways (Gateway API)
 - **[k8s-gateway](https://codeberg.org/k8s-gateway)** - Internal DNS for services
 - **[external-dns](https://github.com/kubernetes-sigs/external-dns)** - Cloudflare DNS automation
 - **[Cloudflare Tunnel](https://www.cloudflare.com/products/tunnel/)** - Secure external access
 
 ### Security
+
 - **[Authelia](https://www.authelia.com/)** - Authentication and authorization
 - **[External Secrets](https://external-secrets.io/)** - 1Password integration
 - **Age encryption** - SOPS encryption backend
 
 ### Monitoring
+
 - **[Prometheus](https://prometheus.io/)** - Metrics collection
 - **[Grafana](https://grafana.com/)** - Visualization dashboards
 - **[Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)** - Alert routing
 
 ### Development Tools
+
 - **[mise](https://mise.jdx.dev/)** - Tool versions and tasks (`mise tasks` lists them)
 - **[Renovate](https://www.mend.io/renovate)** - Dependency automation
 
@@ -119,27 +126,30 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
 ### Setup
 
 1. **Install tools** using mise:
-   ```bash
-   mise trust
-   mise install
-   ```
+
+    ```bash
+    mise trust
+    mise install
+    ```
 
 2. **Define the nodes** in `talos/topf.yaml` and their patches in `talos/all/` and `talos/control-plane/`
 
 3. **Bootstrap Talos and Kubernetes** (generates `talos/secrets.sops.yaml` if missing):
-   ```bash
-   mise run //bootstrap:talos
-   mise run //bootstrap:apps
-   ```
+
+    ```bash
+    mise run //bootstrap:talos
+    mise run //bootstrap:apps
+    ```
 
 4. **Watch your cluster come online**:
-   ```bash
-   kubectl get pods --all-namespaces --watch
-   ```
+    ```bash
+    kubectl get pods --all-namespaces --watch
+    ```
 
 ## 🔧 Common Operations
 
 ### Cluster Management
+
 ```bash
 # Force Flux to sync from Git
 mise run //kubernetes:reconcile
@@ -154,6 +164,7 @@ cilium status
 ```
 
 ### Talos Operations
+
 ```bash
 # Show pending config changes for all nodes
 mise run //talos:diff
@@ -182,6 +193,7 @@ All secrets are encrypted using SOPS (age and PGP) before being committed to Git
 ## 🤖 Automation
 
 ### GitOps with Flux
+
 Flux continuously monitors this Git repository and automatically applies changes to the cluster. The reconciliation hierarchy:
 
 1. **cluster-infra** - Infrastructure components
@@ -190,7 +202,9 @@ Flux continuously monitors this Git repository and automatically applies changes
 Each HelmRelease defines its own chart source inline.
 
 ### Dependency Updates with Renovate
+
 Renovate automatically creates pull requests for:
+
 - Container image updates (Docker, Helm charts)
 - Kubernetes manifests
 - GitHub Actions
@@ -199,6 +213,7 @@ Renovate automatically creates pull requests for:
 Patch and minor updates merge automatically after a 3-day hold. Majors, critical infrastructure and apps that keep data wait for manual review.
 
 ### GitHub Actions
+
 - **Renovate**: Runs hourly to check for dependency updates
 - **CI**: Renders and diffs Flux changes with flate, and lints workflows with zizmor
 - **Claude**: Reviews pull requests
@@ -207,6 +222,7 @@ Patch and minor updates merge automatically after a 3-day hold. Majors, critical
 ## 📊 Monitoring
 
 Access Grafana dashboards for:
+
 - Cluster health and resource usage
 - Cilium network metrics
 - Ceph and miroir storage
@@ -216,9 +232,11 @@ Access Grafana dashboards for:
 ## 🌐 DNS Configuration
 
 ### Internal DNS (Home Network)
+
 Configure your home DNS server to forward queries for your domain to the k8s-gateway IP. This enables accessing services via friendly DNS names on your local network.
 
 ### External DNS (Internet)
+
 external-dns automatically creates Cloudflare DNS records for HTTPRoutes attached to the `envoy-external` gateway. Cloudflare Tunnel provides secure access without exposing ports.
 
 ## 🙏 Acknowledgments

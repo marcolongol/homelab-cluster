@@ -1,211 +1,156 @@
 {
-  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
-    'github>marcolongol/.github:default.json5',
-    'docker:enableMajor',
+    "github>marcolongol/.github:default.json5",
+    "docker:enableMajor",
     // Minor, patch and digest updates merge on their own through the PR once
     // the Check job passes and the release is 3 days old
-    'github>marcolongol/.github:automerge-minor.json5',
+    "github>marcolongol/.github:automerge-minor.json5",
     // Flux applies main to the live cluster, so network, storage, Talos,
     // Kubernetes, Flux, auth, secrets and database operators stay manual,
     // and 0.x charts merge on their own only for patches
-    'github>marcolongol/.github:k8s-critical.json5',
+    "github>marcolongol/.github:k8s-critical.json5",
   ],
   // Majors and everything in the rules marked manual below wait for review.
   // The type/*, renovate/* and risk/critical labels come from the shared
   // presets and the rules below; they are all in .github/labels.yaml, which
   // deletes any label not listed there.
   labels: [],
-  suppressNotifications: [
-    'prEditedNotification',
-    'prIgnoreNotification',
-  ],
-  schedule: [
-    'every weekend',
-  ],
-  ignorePaths: [
-    '**/*.sops.*',
-  ],
+  suppressNotifications: ["prEditedNotification", "prIgnoreNotification"],
+  schedule: ["every weekend"],
+  ignorePaths: ["**/*.sops.*"],
   flux: {
-    managerFilePatterns: [
-      '/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/',
-    ],
+    managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/"],
   },
-  'helm-values': {
-    managerFilePatterns: [
-      '/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/',
-    ],
+  "helm-values": {
+    managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/"],
   },
   helmfile: {
-    managerFilePatterns: [
-      '/(^|/)helmfile\\.ya?ml(?:\\.j2)?$/',
-    ],
+    managerFilePatterns: ["/(^|/)helmfile\\.ya?ml(?:\\.j2)?$/"],
   },
   kubernetes: {
-    managerFilePatterns: [
-      '/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/',
-    ],
+    managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/"],
   },
   kustomize: {
-    managerFilePatterns: [
-      '/(^|/)kustomization\\.ya?ml(?:\\.j2)?$/',
-    ],
+    managerFilePatterns: ["/(^|/)kustomization\\.ya?ml(?:\\.j2)?$/"],
   },
   packageRules: [
     {
-      description: 'CoreDNS Group',
-      groupName: 'CoreDNS',
-      matchDatasources: [
-        'docker',
-      ],
-      matchPackageNames: [
-        '/coredns/',
-      ],
+      description: "CoreDNS Group",
+      groupName: "CoreDNS",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/coredns/"],
       group: {
-        commitMessageTopic: '{{{groupName}}} group',
+        commitMessageTopic: "{{{groupName}}} group",
       },
     },
     {
-      description: 'Flux Operator Group',
-      groupName: 'Flux Operator',
-      matchPackageNames: [
-        '/flux-operator/',
-        '/flux-instance/',
-      ],
-      matchDatasources: [
-        'docker',
-      ],
+      description: "Flux Operator Group",
+      groupName: "Flux Operator",
+      matchPackageNames: ["/flux-operator/", "/flux-instance/"],
+      matchDatasources: ["docker"],
       group: {
-        commitMessageTopic: '{{{groupName}}} group',
+        commitMessageTopic: "{{{groupName}}} group",
       },
     },
     {
-      description: 'Spegel Group',
-      groupName: 'Spegel',
-      matchDatasources: [
-        'docker',
-      ],
-      matchPackageNames: [
-        '/spegel/',
-      ],
+      description: "Spegel Group",
+      groupName: "Spegel",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/spegel/"],
       group: {
-        commitMessageTopic: '{{{groupName}}} group',
+        commitMessageTopic: "{{{groupName}}} group",
       },
     },
     {
-      description: 'Apps that keep data: upgrades can migrate it, so they stay manual',
+      description: "Apps that keep data: upgrades can migrate it, so they stay manual",
       matchPackageNames: [
-        '/immich/',
-        '/paperless/',
-        '/vaultwarden/',
-        '/nexus3/',
+        "/immich/",
+        "/paperless/",
+        "/vaultwarden/",
+        "/nexus3/",
         // The Gitea chart, not the runner (gitea/act_runner and the actions chart)
-        'gitea',
+        "gitea",
       ],
       automerge: false,
-      addLabels: [
-        'risk/critical',
-      ],
+      addLabels: ["risk/critical"],
     },
     {
-      description: 'CRDs applied by the bootstrap script stay manual',
-      matchFileNames: [
-        'bootstrap/mise.toml',
-        'bootstrap/crds/helmfile.yaml',
-      ],
+      description: "CRDs applied by the bootstrap script stay manual",
+      matchFileNames: ["bootstrap/mise.toml", "bootstrap/crds/helmfile.yaml"],
       automerge: false,
-      addLabels: [
-        'risk/critical',
-      ],
+      addLabels: ["risk/critical"],
     },
     {
-      matchUpdateTypes: [
-        'major',
-      ],
-      semanticCommitType: 'feat',
-      commitMessagePrefix: '{{semanticCommitType}}({{semanticCommitScope}})!:',
-      commitMessageExtra: '( {{currentVersion}} → {{newVersion}} )',
+      matchUpdateTypes: ["major"],
+      semanticCommitType: "feat",
+      commitMessagePrefix: "{{semanticCommitType}}({{semanticCommitScope}})!:",
+      commitMessageExtra: "( {{currentVersion}} → {{newVersion}} )",
     },
     {
-      matchUpdateTypes: [
-        'minor',
-      ],
-      semanticCommitType: 'feat',
-      commitMessageExtra: '( {{currentVersion}} → {{newVersion}} )',
+      matchUpdateTypes: ["minor"],
+      semanticCommitType: "feat",
+      commitMessageExtra: "( {{currentVersion}} → {{newVersion}} )",
     },
     {
-      matchUpdateTypes: [
-        'patch',
-      ],
-      semanticCommitType: 'fix',
-      commitMessageExtra: '( {{currentVersion}} → {{newVersion}} )',
+      matchUpdateTypes: ["patch"],
+      semanticCommitType: "fix",
+      commitMessageExtra: "( {{currentVersion}} → {{newVersion}} )",
     },
     {
-      matchUpdateTypes: [
-        'digest',
-      ],
-      semanticCommitType: 'chore',
-      commitMessageExtra: '( {{currentDigestShort}} → {{newDigestShort}} )',
+      matchUpdateTypes: ["digest"],
+      semanticCommitType: "chore",
+      commitMessageExtra: "( {{currentDigestShort}} → {{newDigestShort}} )",
     },
     {
-      matchDatasources: [
-        'docker',
-      ],
-      semanticCommitScope: 'container',
-      commitMessageTopic: 'image {{depName}}',
+      matchDatasources: ["docker"],
+      semanticCommitScope: "container",
+      commitMessageTopic: "image {{depName}}",
     },
     {
-      matchDatasources: [
-        'helm',
-      ],
-      semanticCommitScope: 'helm',
-      commitMessageTopic: 'chart {{depName}}',
+      matchDatasources: ["helm"],
+      semanticCommitScope: "helm",
+      commitMessageTopic: "chart {{depName}}",
     },
     {
-      matchManagers: [
-        'github-actions',
-      ],
-      semanticCommitType: 'ci',
-      semanticCommitScope: 'github-action',
-      commitMessageTopic: 'action {{depName}}',
+      matchManagers: ["github-actions"],
+      semanticCommitType: "ci",
+      semanticCommitScope: "github-action",
+      commitMessageTopic: "action {{depName}}",
     },
     {
-      matchDatasources: [
-        'github-releases',
-      ],
-      semanticCommitScope: 'github-release',
-      commitMessageTopic: 'release {{depName}}',
+      matchDatasources: ["github-releases"],
+      semanticCommitScope: "github-release",
+      commitMessageTopic: "release {{depName}}",
     },
   ],
   customManagers: [
     {
-      description: 'Process annotated dependencies',
-      customType: 'regex',
+      description: "Process annotated dependencies",
+      customType: "regex",
       managerFilePatterns: [
-        '/(^|/).+\\.env(?:\\.j2)?$/',
-        '/(^|/).+\\.sh(?:\\.j2)?$/',
-        '/(^|/).+\\.toml$/',
-        '/(^|/).+\\.ya?ml(?:\\.j2)?$/',
+        "/(^|/).+\\.env(?:\\.j2)?$/",
+        "/(^|/).+\\.sh(?:\\.j2)?$/",
+        "/(^|/).+\\.toml$/",
+        "/(^|/).+\\.ya?ml(?:\\.j2)?$/",
       ],
       matchStrings: [
-        'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|=)(&\\S+\\s)?(?<currentValue>\\S+)',
-        'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)',
+        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|=)(&\\S+\\s)?(?<currentValue>\\S+)",
+        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)",
       ],
-      datasourceTemplate: '{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}',
+      datasourceTemplate: "{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}",
     },
     {
       // Renovate's flux manager only reads `chartRef` or HelmChart templates,
       // not an inline `chart.kind: OCIRepository` template
-      description: 'Process Flux HelmRelease inline OCIRepository charts',
-      customType: 'regex',
-      managerFilePatterns: [
-        '/(^|/)helmrelease\\.ya?ml(?:\\.j2)?$/',
-      ],
+      description: "Process Flux HelmRelease inline OCIRepository charts",
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)helmrelease\\.ya?ml(?:\\.j2)?$/"],
       matchStrings: [
-        '\\n\\s+url: oci://(?<depName>\\S+)\\n\\s+ref:\\n\\s+tag: (?<currentValue>\\S+)',
+        "\\n\\s+url: oci://(?<depName>\\S+)\\n\\s+ref:\\n\\s+tag: (?<currentValue>\\S+)",
       ],
-      datasourceTemplate: 'docker',
-      depTypeTemplate: 'HelmChart',
+      datasourceTemplate: "docker",
+      depTypeTemplate: "HelmChart",
       packageNameTemplate: "{{{replace '^mirror\\.gcr\\.io/' 'docker.io/' depName}}}",
     },
   ],

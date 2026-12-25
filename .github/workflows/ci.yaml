@@ -90,7 +90,7 @@ jobs:
         with:
           export-env: false
           # 1Password CLI has no Renovate datasource; bump manually
-          version: '2.42.0'
+          version: "2.42.0"
         env:
           OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
           OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}

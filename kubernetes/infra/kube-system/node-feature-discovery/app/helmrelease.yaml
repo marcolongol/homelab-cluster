@@ -41,24 +41,24 @@ spec:
               matchFeatures:
                 - feature: pci.device
                   matchExpressions:
-                    vendor: {op: In, value: ["8086"]}
-                    class: {op: In, value: ["0300"]}
+                    vendor: { op: In, value: ["8086"] }
+                    class: { op: In, value: ["0300"] }
             - name: "nvidia-gpu"
               labels:
                 "feature.node.kubernetes.io/custom-nvidia-gpu": "true"
               matchFeatures:
                 - feature: pci.device
                   matchExpressions:
-                    vendor: {op: In, value: ["10de"]}
-                    class: {op: In, value: ["0300"]}
+                    vendor: { op: In, value: ["10de"] }
+                    class: { op: In, value: ["0300"] }
             - name: "amd-gpu"
               labels:
                 "feature.node.kubernetes.io/custom-amd-gpu": "true"
               matchFeatures:
                 - feature: pci.device
                   matchExpressions:
-                    vendor: {op: In, value: ["1002"]}
-                    class: {op: In, value: ["0300"]}
+                    vendor: { op: In, value: ["1002"] }
+                    class: { op: In, value: ["0300"] }
           pci:
             deviceClassWhitelist:
               - "03"

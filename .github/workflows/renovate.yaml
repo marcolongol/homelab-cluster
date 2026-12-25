@@ -7,13 +7,13 @@ name: Renovate
 on:
   schedule:
     # Off the top of the hour, when GitHub delays or drops scheduled runs
-    - cron: '23 * * * *'
+    - cron: "23 * * * *"
   # Run again as soon as the Renovate config changes
   push:
     branches: [main]
     paths:
-      - '.renovaterc.json5'
-      - '.renovate/**.json5'
+      - ".renovaterc.json5"
+      - ".renovate/**.json5"
   workflow_dispatch:
     inputs:
       dryRun:
@@ -28,7 +28,7 @@ on:
       version:
         description: Renovate version (empty for the shared default)
         type: string
-        default: ''
+        default: ""
 
 permissions: {}
 
