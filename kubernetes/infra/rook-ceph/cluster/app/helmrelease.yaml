@@ -26,8 +26,7 @@ spec:
           csi:
             keyRotationPolicy: KeyGeneration
             keyGeneration: 2
-            # Mounted volumes keep using the previous key until they are remounted.
-            keepPriorKeyCountMax: 1
+            keepPriorKeyCountMax: 0
             keyType: aes256k
       resources:
         mon:
