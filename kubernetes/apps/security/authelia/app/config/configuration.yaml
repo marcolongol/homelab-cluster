@@ -78,6 +78,7 @@ access_control:
     - domain:
         - "prometheus.${SECRET_DOMAIN}"
         - "alertmanager.${SECRET_DOMAIN}"
+        - "hubble.${SECRET_DOMAIN}"
       policy: two_factor
       subject:
         - "group:administrators"

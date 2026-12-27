@@ -18,3 +18,30 @@ spec:
   values:
     operator:
       tolerations: []
+    hubble:
+      enabled: true
+      metrics:
+        enabled:
+          - drop:sourceContext=workload|reserved-identity;destinationContext=workload|reserved-identity
+          - port-distribution:sourceContext=workload|reserved-identity;destinationContext=workload|reserved-identity
+        serviceMonitor:
+          enabled: true
+          interval: 30s
+      relay:
+        enabled: true
+        rollOutPods: true
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+      tls:
+        auto:
+          method: cronJob
+      ui:
+        enabled: true
+        rollOutPods: true
+    updateStrategy:
+      rollingUpdate:
+        maxUnavailable: 1

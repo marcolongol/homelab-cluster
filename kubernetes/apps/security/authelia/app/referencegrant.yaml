@@ -11,6 +11,9 @@ spec:
       namespace: default
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
+      namespace: kube-system
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
       namespace: network
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
