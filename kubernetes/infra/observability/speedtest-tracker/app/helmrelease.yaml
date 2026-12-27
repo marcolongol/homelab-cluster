@@ -1,0 +1,117 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app speedtest-tracker
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.4.0
+  values:
+    controllers:
+      speedtest-tracker:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: lscr.io/linuxserver/speedtest-tracker
+              tag: 1.16.1
+            env:
+              PUID: 1000
+              PGID: 1000
+              APP_URL: &url https://speedtest.${SECRET_DOMAIN}
+              ASSET_URL: *url
+              ADMIN_EMAIL: admin@${SECRET_DOMAIN}
+              DB_CONNECTION: sqlite
+              DISPLAY_TIMEZONE: America/New_York
+              PUBLIC_DASHBOARD: "true"
+              SPEEDTEST_SCHEDULE: 17 */6 * * *
+            envFrom:
+              - secretRef:
+                  name: speedtest-tracker-secret
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+                add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "NET_RAW", "SETGID", "SETUID"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 192Mi
+              limits:
+                memory: 512Mi
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/healthcheck
+                    port: &port 80
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+                  failureThreshold: 5
+              readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/healthcheck
+                    port: *port
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+    defaultPodOptions:
+      automountServiceAccountToken: false
+    service:
+      app:
+        controller: speedtest-tracker
+        ports:
+          http:
+            port: *port
+    serviceMonitor:
+      app:
+        service:
+          identifier: app
+        endpoints:
+          - port: http
+            path: /prometheus
+            interval: 1m
+    persistence:
+      config:
+        existingClaim: *app
+        globalMounts:
+          - path: /config
+      init:
+        type: configMap
+        name: speedtest-tracker-init
+        defaultMode: 0755
+        globalMounts:
+          - path: /custom-cont-init.d
+            readOnly: true
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: "Speedtest"
+          gethomepage.dev/group: "Infrastructure"
+          gethomepage.dev/icon: "speedtest-tracker.png"
+          gethomepage.dev/description: "Internet Speed"
+          gethomepage.dev/pod-selector: "app.kubernetes.io/name=speedtest-tracker"
+        hostnames: ["speedtest.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+        rules:
+          - backendRefs:
+              - name: *app
+                port: *port

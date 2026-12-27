@@ -1,0 +1,8 @@
+#!/usr/bin/with-contenv bash
+cd /app/www && s6-setuidgid abc php -r '
+require "vendor/autoload.php";
+(require "bootstrap/app.php")->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$settings = app(App\Settings\DataIntegrationSettings::class);
+$settings->prometheus_enabled = true;
+$settings->save();
+'

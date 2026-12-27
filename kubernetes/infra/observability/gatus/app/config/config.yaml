@@ -89,6 +89,11 @@ endpoints:
     url: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090/-/healthy
     interval: 1m
     conditions: *ok
+  - name: Speedtest
+    group: Infrastructure
+    url: http://speedtest-tracker.observability.svc.cluster.local/api/healthcheck
+    interval: 1m
+    conditions: *ok
   - name: Postgres
     group: Infrastructure
     url: tcp://cloudnative-pg-rw.cloudnative-pg.svc.cluster.local:5432
