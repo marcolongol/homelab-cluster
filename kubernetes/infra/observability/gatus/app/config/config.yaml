@@ -1,0 +1,131 @@
+---
+metrics: true
+storage:
+  type: sqlite
+  path: /data/data.db
+ui:
+  title: Status
+  header: Status
+endpoints:
+  - name: Actual
+    group: Apps
+    url: http://actual.default.svc.cluster.local/health
+    interval: 1m
+    conditions: &ok ["[STATUS] == 200"]
+  - name: FreeCAD
+    group: Apps
+    url: http://freecad.default.svc.cluster.local:3000/
+    interval: 1m
+    conditions: *ok
+  - name: Gitea
+    group: Apps
+    url: http://gitea-http.default.svc.cluster.local:3000/api/healthz
+    interval: 1m
+    conditions: *ok
+  - name: Homepage
+    group: Apps
+    url: http://homepage.default.svc.cluster.local:3000/api/healthcheck
+    interval: 1m
+    headers:
+      Host: homepage.${SECRET_DOMAIN}
+    conditions: *ok
+  - name: Immich
+    group: Apps
+    url: http://immich-app.default.svc.cluster.local:2283/api/server/ping
+    interval: 1m
+    conditions: *ok
+  - name: Nexus
+    group: Apps
+    url: http://nexus-app.default.svc.cluster.local:8081/service/rest/v1/status
+    interval: 1m
+    conditions: *ok
+  - name: OrcaSlicer
+    group: Apps
+    url: http://orcaslicer.default.svc.cluster.local:3000/
+    interval: 1m
+    conditions: *ok
+  - name: Paperless
+    group: Apps
+    url: http://paperless-app.default.svc.cluster.local:8000/accounts/login/
+    interval: 1m
+    conditions: *ok
+  - name: Syncthing
+    group: Apps
+    url: http://syncthing-app.default.svc.cluster.local:8384/rest/noauth/health
+    interval: 1m
+    conditions: *ok
+  - name: Vaultwarden
+    group: Apps
+    url: http://vaultwarden.security.svc.cluster.local/alive
+    interval: 1m
+    conditions: *ok
+  - name: Alertmanager
+    group: Infrastructure
+    url: http://kube-prometheus-stack-alertmanager.observability.svc.cluster.local:9093/-/healthy
+    interval: 1m
+    conditions: *ok
+  - name: Authelia
+    group: Infrastructure
+    url: http://authelia.security.svc.cluster.local:9091/api/health
+    interval: 1m
+    conditions: *ok
+  - name: Grafana
+    group: Infrastructure
+    url: http://grafana.observability.svc.cluster.local/api/health
+    interval: 1m
+    conditions: *ok
+  - name: Logs
+    group: Infrastructure
+    url: http://victoria-logs-server.observability.svc.cluster.local:9428/health
+    interval: 1m
+    conditions: *ok
+  - name: Object storage
+    group: Infrastructure
+    url: http://versitygw.storage.svc.cluster.local:7070/healthz
+    interval: 1m
+    conditions: *ok
+  - name: Prometheus
+    group: Infrastructure
+    url: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090/-/healthy
+    interval: 1m
+    conditions: *ok
+  - name: Postgres
+    group: Infrastructure
+    url: tcp://cloudnative-pg-rw.cloudnative-pg.svc.cluster.local:5432
+    interval: 1m
+    conditions: &connected ["[CONNECTED] == true"]
+  - name: Postgres (Immich)
+    group: Infrastructure
+    url: tcp://cloudnative-pg-immich-rw.cloudnative-pg.svc.cluster.local:5432
+    interval: 1m
+    conditions: *connected
+  - name: External gateway
+    group: Network
+    url: https://auth.${SECRET_DOMAIN}/api/health
+    interval: 1m
+    conditions: &gateway ["[STATUS] == 200", "[CERTIFICATE_EXPIRATION] > 24h"]
+  - name: Internal gateway
+    group: Network
+    url: https://grafana.${SECRET_DOMAIN}/api/health
+    interval: 1m
+    conditions: *gateway
+  - name: Internet (Cloudflare)
+    group: Network
+    url: icmp://1.1.1.1
+    interval: 30s
+    conditions: *connected
+  - name: Internet (Google)
+    group: Network
+    url: icmp://8.8.8.8
+    interval: 30s
+    conditions: *connected
+  - name: NAS
+    group: Network
+    url: icmp://nas.${SECRET_DOMAIN}
+    interval: 1m
+    conditions: *connected
+  - name: Router
+    group: Network
+    url: icmp://10.0.0.1
+    interval: 30s
+    conditions: *connected

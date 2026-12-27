@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gatus
+spec:
+  groups:
+    - name: gatus
+      rules:
+        - alert: GatusEndpointDown
+          expr: max by (group, name) (gatus_results_endpoint_success) == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.group }}: {{ $labels.name }} has been failing its health check for at least 5 minutes"
+        - alert: GatusAbsent
+          expr: absent(gatus_results_endpoint_success)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Gatus has reported no health checks for at least 10 minutes"
