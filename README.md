@@ -1,127 +1,142 @@
-# 🏠 Homelab Kubernetes Cluster
+<div align="center">
 
-[![CI](https://img.shields.io/github/actions/workflow/status/marcolongol/homelab-cluster/ci.yaml?branch=main&label=CI&style=flat-square)](https://github.com/marcolongol/homelab-cluster/actions/workflows/ci.yaml?query=branch%3Amain)
-[![License](https://img.shields.io/github/license/marcolongol/homelab-cluster?style=flat-square)](LICENSE)
-[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot&style=flat-square)](https://github.com/marcolongol/homelab-cluster/issues/419)
+<img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/kubernetes.svg" alt="Kubernetes logo" width="140" height="140">
 
-Welcome to my personal homelab Kubernetes cluster repository! This is a production-grade, GitOps-driven Kubernetes setup running on bare-metal with Talos Linux, managing my self-hosted applications and infrastructure.
+# Homelab Kubernetes Cluster
 
-## 📋 Overview
+_Three tiny ThinkCentres, one Git repository, and a bit too much YAML_ <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f916/512.gif" alt="🤖" width="18" height="18">
 
-This repository contains the complete infrastructure-as-code for my homelab Kubernetes cluster. Everything is managed declaratively through Git, automatically synchronized via Flux CD, with secrets encrypted using SOPS.
+[![Talos version](https://kromgo.marcolongo.dev/badges/talos_version)](https://www.talos.dev/) [![Kubernetes version](https://kromgo.marcolongo.dev/badges/kubernetes_version)](https://kubernetes.io/) [![Flux version](https://kromgo.marcolongo.dev/badges/flux_version)](https://fluxcd.io/) [![Cilium version](https://kromgo.marcolongo.dev/badges/cilium_version)](https://cilium.io/)
 
-**Cluster Details:**
+[![Cluster age](https://kromgo.marcolongo.dev/badges/cluster_age)](https://github.com/home-operations/kromgo) [![Ready nodes](https://kromgo.marcolongo.dev/badges/cluster_nodes)](https://github.com/home-operations/kromgo) [![Running pods](https://kromgo.marcolongo.dev/badges/cluster_pods)](https://github.com/home-operations/kromgo) [![CPU use](https://kromgo.marcolongo.dev/badges/cluster_cpu)](https://github.com/home-operations/kromgo) [![Memory use](https://kromgo.marcolongo.dev/badges/cluster_memory)](https://github.com/home-operations/kromgo) [![Ceph storage use](https://kromgo.marcolongo.dev/badges/cluster_storage)](https://github.com/home-operations/kromgo) [![Internet uptime, last 30 days](https://kromgo.marcolongo.dev/badges/internet_uptime)](https://github.com/home-operations/kromgo)
 
-- **Nodes**: 3 control plane nodes (all capable of running workloads)
-- **OS**: Talos Linux (Talos and Kubernetes versions are in [`talos/topf.yaml`](talos/topf.yaml))
-- **CNI**: Cilium (eBPF-based networking)
+[![CI](https://img.shields.io/github/actions/workflow/status/marcolongol/homelab-cluster/ci.yaml?label=CI&event=pull_request&style=flat-square)](https://github.com/marcolongol/homelab-cluster/actions/workflows/ci.yaml) [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot&style=flat-square)](https://github.com/marcolongol/homelab-cluster/issues/419) [![Last commit](https://img.shields.io/github/last-commit/marcolongol/homelab-cluster?style=flat-square)](https://github.com/marcolongol/homelab-cluster/commits/main) [![License](https://img.shields.io/github/license/marcolongol/homelab-cluster?style=flat-square)](LICENSE)
 
-## ✨ Features
+<sub>The first two rows are live from the cluster, served by <a href="https://github.com/home-operations/kromgo">Kromgo</a>.</sub>
 
-- **GitOps Workflow**: Flux CD automatically syncs cluster state from this Git repository
-- **Encrypted Secrets**: All secrets encrypted with SOPS (age and PGP)
-- **Immutable OS**: Talos Linux provides a secure, minimal attack surface
-- **High Availability**: 3-node control plane with virtual IP for API endpoint
-- **Automated Updates**: Renovate bot keeps dependencies up-to-date
-- **Split DNS**: Internal and external DNS with k8s-gateway and external-dns
-- **Secure Remote Access**: Cloudflare Tunnel for safe external access
-- **Comprehensive Monitoring**: Prometheus and Grafana for observability
-- **Distributed Storage**: Rook Ceph with three copies of every volume
+</div>
 
-## 🗂️ Repository Structure
+---
 
-```
-.
-├── kubernetes/
-│   ├── flux/              # Flux GitOps configuration
-│   │   └── cluster/       # Main Kustomizations (infra, apps)
-│   ├── infra/             # Infrastructure components
-│   │   ├── cert-manager/  # TLS certificate management
-│   │   ├── external-secrets/ # 1Password integration
-│   │   ├── flux-system/   # Flux operator and instance
-│   │   ├── kube-system/   # Core system services (Cilium, CoreDNS, etc.)
-│   │   ├── network/       # Envoy Gateway, DNS, Cloudflare Tunnel
-│   │   ├── rook-ceph/     # Ceph operator, CSI drivers, cluster
-│   │   ├── storage/       # miroir, NFS drivers, Volsync
-│   │   └── observability/ # Prometheus, Grafana monitoring
-│   ├── apps/              # User applications
-│   │   ├── cloudnative-pg/ # PostgreSQL operator and clusters
-│   │   ├── default/       # Main apps (Immich, Paperless, Gitea, etc.)
-│   │   ├── gitea-runner/  # Gitea Actions runner
-│   │   └── security/      # Authelia, Vaultwarden
-│   └── components/        # Reusable Kustomize components
-├── talos/                 # Talos Linux configuration
-│   ├── all/               # Patches for every node (topf)
-│   ├── control-plane/     # Control-plane patches (topf)
-│   └── topf.yaml          # Node definitions (topf)
-└── bootstrap/             # Initial cluster bootstrap (Helmfile)
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4a1/512.gif" alt="💡" width="22" height="22"> Overview
+
+This repository is my home cluster. [Talos Linux](https://www.talos.dev/) runs Kubernetes on bare metal, [Flux](https://fluxcd.io/) applies whatever is merged here, and [Renovate](https://www.mend.io/renovate) keeps it up to date. Secrets are encrypted with [SOPS](https://github.com/getsops/sops) or stay in 1Password.
+
+```mermaid
+flowchart LR
+    renovate([Renovate]) -->|pull requests| git[(This repository)]
+    me([Me]) -->|git push| git
+    git -->|watched by| flux[Flux]
+    flux --> infra[cluster-infra]
+    infra -->|then| apps[cluster-apps]
 ```
 
-## 🛠️ Tech Stack
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/2699_fe0f/512.gif" alt="⚙️" width="22" height="22"> Hardware
 
-### Core Infrastructure
+| Node         | Machine                | CPU                | Memory | System disk | Data disk            |
+| ------------ | ---------------------- | ------------------ | ------ | ----------- | -------------------- |
+| `thinkctr01` | ThinkCentre M715q Tiny | Ryzen 5 PRO 2400GE | 32 GB  | 128 GB SSD  | 1 TB Samsung 990 PRO |
+| `thinkctr02` | ThinkCentre M715q Tiny | Ryzen 5 PRO 2400GE | 32 GB  | 128 GB SSD  | 1 TB Samsung 990 PRO |
+| `thinkctr03` | ThinkCentre M715q Tiny | Ryzen 5 PRO 2400GE | 32 GB  | 128 GB SSD  | 1 TB Samsung 990 PRO |
 
-- **[Talos Linux](https://www.talos.dev/)** - Immutable Kubernetes OS
-- **[Flux](https://fluxcd.io/)** - GitOps continuous delivery
-- **[Cilium](https://cilium.io/)** - eBPF-based networking and security
-- **[cert-manager](https://cert-manager.io/)** - Automated TLS certificates
-- **[SOPS](https://github.com/getsops/sops)** - Encrypted secrets management
+All three are control-plane nodes and also run workloads. The NVMe drives hold Ceph, Postgres and Talos data. OPNsense handles routing, and a NAS holds photos, documents and backups.
 
-### Storage
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f680/512.gif" alt="🚀" width="22" height="22"> Apps
 
-- **[Rook Ceph](https://rook.io/)** - Replicated block, shared filesystem and S3 storage
-- **[miroir](https://miroir.home-operations.com/)** - Node-local volumes for Postgres
-- **[csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs)** - NFS persistent volumes
-- **[Volsync](https://volsync.readthedocs.io/)** - PVC backup and replication
+|                                                                                                                         | App                                                             | What it does                                        |
+| :---------------------------------------------------------------------------------------------------------------------: | --------------------------------------------------------------- | --------------------------------------------------- |
+|    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" width="24" height="24" alt="">     | [Immich](https://immich.app/)                                   | Photos and videos, with GPU-accelerated transcoding |
+| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg" width="24" height="24" alt=""> | [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx) | Document archive                                    |
+|     <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gitea.svg" width="24" height="24" alt="">     | [Gitea](https://about.gitea.com/)                               | Git hosting, with an Actions runner                 |
+|                <img src="https://cdn.simpleicons.org/vaultwarden/175DDC" width="24" height="24" alt="">                 | [Vaultwarden](https://github.com/dani-garcia/vaultwarden)       | Password manager                                    |
+| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/actual-budget.svg" width="24" height="24" alt=""> | [Actual Budget](https://actualbudget.org/)                      | Personal finance                                    |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/syncthing.svg" width="24" height="24" alt="">   | [Syncthing](https://syncthing.net/)                             | File sync between machines                          |
+|                  <img src="https://cdn.simpleicons.org/sonatype/00A3B4" width="24" height="24" alt="">                  | [Nexus](https://www.sonatype.com/products/nexus-repository)     | Package and container registry                      |
+|  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/orcaslicer.png" width="24" height="24" alt="">   | [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer)          | 3D printing slicer, in the browser                  |
+|    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/freecad.svg" width="24" height="24" alt="">    | [FreeCAD](https://www.freecad.org/)                             | CAD modeling, in the browser                        |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/homepage.png" width="24" height="24" alt="">    | [Homepage](https://gethomepage.dev/)                            | Dashboard for all of the above                      |
 
-### Networking & Access
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f331/512.gif" alt="🌱" width="22" height="22"> Platform
 
-- **[Envoy Gateway](https://gateway.envoyproxy.io/)** - Internal and external gateways (Gateway API)
-- **[k8s-gateway](https://codeberg.org/k8s-gateway)** - Internal DNS for services
-- **[external-dns](https://github.com/kubernetes-sigs/external-dns)** - Cloudflare DNS automation
-- **[Cloudflare Tunnel](https://www.cloudflare.com/products/tunnel/)** - Secure external access
+|                                                                                                                        | App                                                              | What it does                                                                                     |
+| :--------------------------------------------------------------------------------------------------------------------: | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+|    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/talos.svg" width="24" height="24" alt="">     | [Talos Linux](https://www.talos.dev/)                            | Immutable, API-managed Kubernetes OS                                                             |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/flux-cd.svg" width="24" height="24" alt="">    | [Flux](https://fluxcd.io/)                                       | Applies this repository to the cluster                                                           |
+|    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cilium.svg" width="24" height="24" alt="">    | [Cilium](https://cilium.io/)                                     | eBPF networking, load balancing over BGP, and Hubble traffic maps                                |
+|                    <img src="https://cdn.simpleicons.org/envoyproxy" width="24" height="24" alt="">                    | [Envoy Gateway](https://gateway.envoyproxy.io/)                  | Internal and external gateways (Gateway API)                                                     |
+|  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cloudflare.svg" width="24" height="24" alt="">  | [Cloudflare Tunnel](https://www.cloudflare.com/products/tunnel/) | Public web access without open web ports                                                         |
+| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cert-manager.svg" width="24" height="24" alt=""> | [cert-manager](https://cert-manager.io/)                         | TLS certificates                                                                                 |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/authelia.svg" width="24" height="24" alt="">   | [Authelia](https://www.authelia.com/)                            | Single sign-on and two-factor login                                                              |
+|  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/1password.svg" width="24" height="24" alt="">   | [External Secrets](https://external-secrets.io/)                 | Secrets from 1Password, and passwords generated in the cluster                                   |
+|     <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/rook.svg" width="24" height="24" alt="">     | [Rook Ceph](https://rook.io/)                                    | Replicated block, file and S3 storage                                                            |
+|  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/postgresql.svg" width="24" height="24" alt="">  | [CloudNativePG](https://cloudnative-pg.io/)                      | Highly available PostgreSQL, on node-local [miroir](https://miroir.home-operations.com/) volumes |
+|  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg" width="24" height="24" alt="">  | [Prometheus](https://prometheus.io/)                             | Metrics and alerts                                                                               |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" width="24" height="24" alt="">    | [Grafana](https://grafana.com/)                                  | Dashboards                                                                                       |
+| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/victorialogs.svg" width="24" height="24" alt=""> | [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/)   | Logs                                                                                             |
+|    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gatus.svg" width="24" height="24" alt="">     | [Gatus](https://gatus.io/)                                       | Status page                                                                                      |
+|                 <img src="https://cdn.simpleicons.org/speedtest/00B2FF" width="24" height="24" alt="">                 | [Speedtest Tracker](https://docs.speedtest-tracker.dev/)         | Internet speed history                                                                           |
+|   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/renovate.svg" width="24" height="24" alt="">   | [Renovate](https://www.mend.io/renovate)                         | Dependency updates                                                                               |
 
-### Security
+<details>
+<summary><b>Everything else</b></summary>
+<br>
 
-- **[Authelia](https://www.authelia.com/)** - Authentication and authorization
-- **[External Secrets](https://external-secrets.io/)** - 1Password integration
-- **age and PGP** - SOPS encryption backends
+- **Networking:** [external-dns](https://github.com/kubernetes-sigs/external-dns) for public DNS, [k8s-gateway](https://codeberg.org/k8s-gateway) for home DNS, CoreDNS
+- **Storage:** [VolSync](https://volsync.readthedocs.io/) for backups, [csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs), snapshot-controller, [VersityGW](https://github.com/versity/versitygw) for S3 on a volume
+- **System:** [Spegel](https://github.com/spegel-org/spegel) for sharing images between nodes, [Reloader](https://github.com/stakater/Reloader), metrics-server, node-feature-discovery
+- **Tools:** [mise](https://mise.jdx.dev/) for tool versions and tasks (`mise tasks` lists them)
 
-### Monitoring
+</details>
 
-- **[Prometheus](https://prometheus.io/)** - Metrics collection
-- **[Grafana](https://grafana.com/)** - Visualization dashboards
-- **[Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)** - Alert routing
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f30e/512.gif" alt="🌎" width="22" height="22"> Networking
 
-### Development Tools
+```mermaid
+flowchart LR
+    internet([Internet]) --> cf[Cloudflare Tunnel] --> ext[envoy-external]
+    home([Home network]) --> int[envoy-internal]
+    home --> ext
+    ext --> auth{{Authelia}}
+    int --> auth
+    auth --> apps[Apps]
+```
 
-- **[mise](https://mise.jdx.dev/)** - Tool versions and tasks (`mise tasks` lists them)
-- **[Renovate](https://www.mend.io/renovate)** - Dependency automation
+Each app attaches to one of two gateways. Apps on `envoy-external` get a public Cloudflare DNS record from external-dns and are reached through the tunnel, so web traffic needs no open ports. Apps on `envoy-internal` only resolve at home, where the router forwards the domain to k8s-gateway. Authelia sits in front of the apps that need it; some handle their own login.
 
-## 📦 Deployed Applications
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f6df/512.gif" alt="🛟" width="22" height="22"> Backups
 
-- **[Paperless-NGX](https://github.com/paperless-ngx/paperless-ngx)** - Document management system
-- **[Immich](https://immich.app/)** - Photo and video management
-- **[Gitea](https://about.gitea.com/)** - Git hosting, with an Actions runner
-- **[Vaultwarden](https://github.com/dani-garcia/vaultwarden)** - Password manager
-- **[Homepage](https://gethomepage.dev/)** - Application dashboard
-- **[Nexus3](https://www.sonatype.com/products/nexus-repository)** - Repository manager
-- **[Actual Budget](https://actualbudget.org/)** - Personal finance tracking
-- **[OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer)** - 3D printing slicer
-- **[FreeCAD](https://www.freecad.org/)** - CAD modeling application
-- **[Syncthing](https://syncthing.net/)** - File sync between machines
-- **[Authelia](https://www.authelia.com/)** - SSO authentication server
-- **[CloudNative-PG](https://cloudnative-pg.io/)** - PostgreSQL operator for databases
+```mermaid
+flowchart LR
+    pg[(Postgres)] -->|Barman Cloud| s3[VersityGW]
+    s3 --> pvc[(App volumes)]
+    pvc -->|VolSync, hourly| nas[(NAS)]
+```
 
-## 🚀 Getting Started
+App volumes are backed up every hour, keeping 24 hourly, 7 daily, 4 weekly and 6 monthly copies. When the cluster is rebuilt, those volumes are restored from their latest backup.
 
-### Prerequisites
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4da/512.gif" alt="📚" width="22" height="22"> Repository
+
+```text
+📁 bootstrap        # first install (Helmfile)
+📁 kubernetes
+├── 📁 apps         # applications
+├── 📁 components   # shared Kustomize components
+├── 📁 flux         # Flux entry point
+└── 📁 infra        # networking, storage, monitoring, secrets
+📁 talos            # node configuration (topf)
+```
+
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f6e0_fe0f/512.gif" alt="🛠️" width="22" height="22"> Running it
+
+<details>
+<summary><b>Build it from scratch</b></summary>
+
+**You need:**
 
 - 3 bare-metal nodes or VMs (minimum 4 cores and 16GB RAM each), with a system disk and a 1TB NVMe drive for Ceph, Postgres and Talos data
 - A Cloudflare account with a domain
 - Basic knowledge of Kubernetes, Git, and YAML
 
-### Setup
+**Then:**
 
 1. **Install tools and Git hooks** using mise:
 
@@ -144,9 +159,12 @@ This repository contains the complete infrastructure-as-code for my homelab Kube
     kubectl get pods --all-namespaces --watch
     ```
 
-## 🔧 Common Operations
+</details>
 
-### Cluster Management
+<details>
+<summary><b>Everyday commands</b></summary>
+
+**Cluster Management**
 
 ```bash
 # Force Flux to sync from Git
@@ -161,7 +179,7 @@ flux get hr -A
 cilium status
 ```
 
-### Talos Operations
+**Talos Operations**
 
 ```bash
 # Show pending config changes for all nodes
@@ -183,7 +201,7 @@ mise run //talos:upgrade-k8s
 mise run //talos:reset
 ```
 
-### Backups
+**Backups**
 
 ```bash
 # Back up an app now (VolSync also does this every hour)
@@ -194,26 +212,23 @@ mise run //kubernetes:volsync-restore paperless 1 --dry-run
 mise run //kubernetes:volsync-restore paperless 1
 ```
 
-## 🔐 Secrets Management
+</details>
 
-All secrets are encrypted using SOPS (age and PGP) before being committed to Git. The private age key is stored locally at `./age.key` and never committed.
+<details>
+<summary><b>Secrets</b></summary>
+
+Any secret stored in Git is encrypted with SOPS (age and PGP) first. The private age key is stored locally at `./age.key` and never committed.
 
 - **Cluster secrets**: `kubernetes/components/sops/cluster-secrets.sops.yaml`
 - **External secrets**: Synced from 1Password via External Secrets Operator
 - **Encryption**: Kubernetes secrets keep their metadata visible, and only `data` and `stringData` are encrypted. `talos/secrets.sops.yaml` is fully encrypted
 
-## 🤖 Automation
+</details>
 
-### GitOps with Flux
+<details>
+<summary><b>Automation</b></summary>
 
-Flux continuously monitors this Git repository and automatically applies changes to the cluster. The reconciliation hierarchy:
-
-1. **cluster-infra** - Infrastructure components
-2. **cluster-apps** - Applications (depends on infra)
-
-Each HelmRelease defines its own chart source inline.
-
-### Dependency Updates with Renovate
+**Flux** applies `cluster-infra` first, then `cluster-apps`. Each HelmRelease defines its own chart source.
 
 Renovate automatically creates pull requests for:
 
@@ -224,41 +239,17 @@ Renovate automatically creates pull requests for:
 
 Patch and minor updates merge automatically after a 3-day hold. Majors, critical infrastructure and apps that keep data wait for manual review.
 
-### GitHub Actions
+**GitHub Actions**
 
 - **Renovate**: Runs hourly to check for dependency updates
 - **CI**: Renders and diffs Flux changes with flate, and lints workflows with zizmor
 - **Claude**: Reviews pull requests
 - **Label Sync**: Manages repository labels
 
-## 📊 Monitoring
+</details>
 
-Access Grafana dashboards for:
+## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f64f/512.gif" alt="🙏" width="22" height="22"> Thanks
 
-- Cluster health and resource usage
-- Cilium network metrics
-- Ceph and miroir storage
-- Application-specific metrics
-- Prometheus alerts
+This started from [onedr0p/cluster-template](https://github.com/onedr0p/cluster-template). Thanks to the [Home Operations](https://discord.gg/home-operations) community for the ideas and the tools, Kromgo included.
 
-## 🌐 DNS Configuration
-
-### Internal DNS (Home Network)
-
-Configure your home DNS server to forward queries for your domain to the k8s-gateway IP. This enables accessing services via friendly DNS names on your local network.
-
-### External DNS (Internet)
-
-external-dns automatically creates Cloudflare DNS records for HTTPRoutes attached to the `envoy-external` gateway. Cloudflare Tunnel provides secure access without exposing ports.
-
-## 🙏 Acknowledgments
-
-This repository is based on the excellent [onedr0p/cluster-template](https://github.com/onedr0p/cluster-template). Huge thanks to the Home Operations community for their guidance and inspiration!
-
-## 📄 License
-
-[MIT](LICENSE). Feel free to learn from it and adapt it to your own needs!
-
----
-
-**Built with** ❤️ **using GitOps principles**
+Licensed under [MIT](LICENSE). Take whatever is useful.

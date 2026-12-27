@@ -10,6 +10,7 @@ resources:
   - ./namespace.yaml
   - ./gatus/ks.yaml
   - ./grafana/ks.yaml
+  - ./kromgo/ks.yaml
   - ./kube-prometheus-stack/ks.yaml
   - ./speedtest-tracker/ks.yaml
   - ./victoria-logs/ks.yaml

@@ -74,6 +74,11 @@ endpoints:
     url: http://grafana.observability.svc.cluster.local/api/health
     interval: 1m
     conditions: *ok
+  - name: Kromgo
+    group: Infrastructure
+    url: http://kromgo.observability.svc.cluster.local:8080/healthz
+    interval: 1m
+    conditions: *ok
   - name: Logs
     group: Infrastructure
     url: http://victoria-logs-server.observability.svc.cluster.local:9428/health
