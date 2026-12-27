@@ -54,6 +54,8 @@ spec:
             envFrom:
               - secretRef:
                   name: immich-secret
+              - secretRef:
+                  name: immich-postgres-secret
             env:
               IMMICH_PORT: &port 2283
               IMMICH_CONFIG_FILE: /config/immich-config.json

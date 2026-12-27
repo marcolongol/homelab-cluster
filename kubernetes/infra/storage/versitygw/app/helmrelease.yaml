@@ -32,7 +32,7 @@ spec:
               ROOT_SECRET_ACCESS_KEY:
                 valueFrom:
                   secretKeyRef:
-                    name: &secret versitygw-secret
+                    name: versitygw-admin-secret
                     key: ROOT_SECRET_ACCESS_KEY
             securityContext:
               allowPrivilegeEscalation: false
@@ -77,7 +77,7 @@ spec:
           - path: /data
       users:
         type: secret
-        name: *secret
+        name: versitygw-secret
         items:
           - key: users.json
             path: users.json

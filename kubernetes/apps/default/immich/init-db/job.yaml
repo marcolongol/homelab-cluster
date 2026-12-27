@@ -16,6 +16,8 @@ spec:
           envFrom:
             - secretRef:
                 name: immich-init-secret
+            - secretRef:
+                name: immich-postgres-secret
           resources:
             requests:
               cpu: 10m

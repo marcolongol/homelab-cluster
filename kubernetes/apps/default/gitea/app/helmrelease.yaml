@@ -18,8 +18,8 @@ spec:
       valuesKey: GITEA_DB_USER
       targetPath: gitea.config.database.USER
     - kind: Secret
-      name: gitea-secret
-      valuesKey: GITEA_DB_PASS
+      name: gitea-postgres-secret
+      valuesKey: INIT_POSTGRES_PASS
       targetPath: gitea.config.database.PASSWD
     - kind: Secret
       name: gitea-secret

@@ -27,6 +27,8 @@ spec:
             envFrom: &envFrom
               - secretRef:
                   name: paperless-secret
+              - secretRef:
+                  name: paperless-postgres-secret
             resources:
               requests:
                 cpu: 10m

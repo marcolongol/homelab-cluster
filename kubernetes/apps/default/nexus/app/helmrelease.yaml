@@ -16,6 +16,8 @@ spec:
     controllers:
       nexus:
         strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
         initContainers:
           init-db:
             image:
@@ -24,6 +26,8 @@ spec:
             envFrom: &envFrom
               - secretRef:
                   name: nexus-secret
+              - secretRef:
+                  name: nexus-postgres-secret
             resources:
               requests:
                 cpu: 10m

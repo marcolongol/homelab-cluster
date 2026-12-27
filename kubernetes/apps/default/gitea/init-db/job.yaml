@@ -16,6 +16,8 @@ spec:
           envFrom:
             - secretRef:
                 name: gitea-init-secret
+            - secretRef:
+                name: gitea-postgres-secret
           resources:
             requests:
               cpu: 10m
