@@ -76,12 +76,17 @@ spec:
               requests:
                 cpu: 100m
                 memory: 512Mi
+                devic.es/dri: 1
               limits:
                 memory: 8Gi
+                devic.es/dri: 1
 
       machine-learning:
         replicas: 1
         strategy: RollingUpdate
+        rollingUpdate:
+          surge: 0
+          unavailable: 1
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -215,7 +220,8 @@ spec:
                 readOnly: true
       ml-cache:
         enabled: true
-        type: emptyDir
+        existingClaim: immich-ml-cache
+        type: persistentVolumeClaim
         advancedMounts:
           machine-learning:
             app:
