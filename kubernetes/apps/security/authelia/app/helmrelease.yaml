@@ -88,6 +88,11 @@ spec:
               capabilities: { drop: ["ALL"] }
             envFrom: *envFrom
             env:
+              AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: authelia-reset-password-secret
+                    key: password
               X_AUTHELIA_CONFIG: /config/configuration.yaml
               X_AUTHELIA_CONFIG_FILTERS: template
               AUTHELIA_SESSION_SECRET:
