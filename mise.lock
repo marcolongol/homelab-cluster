@@ -111,14 +111,14 @@ url = "https://github.com/helmfile/helmfile/releases/download/v1.9.0/helmfile_1.
 url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925448"
 
 [[tools."aqua:home-operations/flate"]]
-version = "0.8.2"
+version = "0.8.3"
 backend = "aqua:home-operations/flate"
-specifiers = ["0.8.2"]
+specifiers = ["0.8.3"]
 
 [tools."aqua:home-operations/flate"."platforms.linux-x64"]
-checksum = "sha256:04ace7eae3a7f4ed3b3636ce08aeb5f5146866476501005c820efbde0656f2a1"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/822362512"
+checksum = "sha256:b014584efef9ce2f6525f0c08ba5aaba6ee17310721b94ffe38d6c8bc44ef322"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.3/flate_0.8.3_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/931409782"
 provenance = "cosign"
 
 [[tools."aqua:jqlang/jq"]]
