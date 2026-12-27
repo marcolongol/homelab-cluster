@@ -36,10 +36,9 @@ spec:
   resources:
     requests:
       cpu: 100m
-      memory: 256Mi
-    limits:
-      cpu: 500m
       memory: 1Gi
+    limits:
+      memory: 2Gi
 
   affinity:
     enablePodAntiAffinity: true
@@ -53,7 +52,7 @@ spec:
       dataDurability: preferred
     parameters:
       max_connections: "100"
-      shared_buffers: 128MB
+      shared_buffers: 512MB
     shared_preload_libraries:
       - "vchord.so"
 
