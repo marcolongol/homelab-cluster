@@ -65,6 +65,10 @@ spec:
               PAPERLESS_ARCHIVE_FILE_GENERATION: always
               # Redis
               PAPERLESS_REDIS: redis://paperless-redis:6379
+              # Office documents and email
+              PAPERLESS_TIKA_ENABLED: true
+              PAPERLESS_TIKA_ENDPOINT: http://paperless-tika:9998
+              PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://paperless-gotenberg:3000
             probes:
               liveness:
                 enabled: true
@@ -95,6 +99,56 @@ spec:
                 memory: 32Mi
               limits:
                 memory: 256Mi
+      gotenberg:
+        replicas: 1
+        strategy: RollingUpdate
+        containers:
+          gotenberg:
+            image:
+              repository: docker.io/gotenberg/gotenberg
+              tag: 8.38.0
+            args:
+              - gotenberg
+              - --chromium-disable-javascript=true
+              - --chromium-allow-list=^file:///tmp/.*
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+      tika:
+        replicas: 1
+        strategy: RollingUpdate
+        containers:
+          tika:
+            image:
+              repository: docker.io/apache/tika
+              tag: 3.3.3.0
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
     service:
       app:
         controller: paperless
@@ -107,6 +161,16 @@ spec:
         ports:
           redis:
             port: 6379
+      gotenberg:
+        controller: gotenberg
+        ports:
+          http:
+            port: 3000
+      tika:
+        controller: tika
+        ports:
+          http:
+            port: 9998
     persistence:
       data:
         enabled: true
