@@ -22,8 +22,8 @@ spec:
       enabled: true
       metrics:
         enabled:
-          - drop:sourceContext=workload|reserved-identity;destinationContext=workload|reserved-identity
-          - port-distribution:sourceContext=workload|reserved-identity;destinationContext=workload|reserved-identity
+          - drop:sourceContext=reserved-identity;destinationContext=reserved-identity;labelsContext=source_namespace,source_app,destination_namespace,destination_app
+          - port-distribution:sourceContext=reserved-identity;destinationContext=reserved-identity;labelsContext=source_namespace,source_app,destination_namespace,destination_app
         serviceMonitor:
           enabled: true
           interval: 30s
