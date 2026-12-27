@@ -21,19 +21,29 @@ spec:
       replicas: 1
       persistence:
         size: 1Gi
-      actRunner:
-        registry: docker.io
-        repository: gitea/act_runner
-        tag: "0.6.1"
+      extraVolumes:
+        - name: cache
+          persistentVolumeClaim:
+            claimName: gitea-runner-cache
+      runner:
         config: |
           log:
             level: info
           cache:
-            enabled: false
+            enabled: true
+            dir: /cache
+            size_limit: 5GB
           container:
             require_docker: true
+            docker_timeout: 300s
+        extraVolumeMounts:
+          - name: cache
+            mountPath: /cache
+            subPath: actions
       dind:
-        rootless: false
-        registry: docker.io
-        repository: docker
-        tag: "27.5.1-dind"
+        # renovate: datasource=docker depName=docker.io/library/docker
+        tag: 29.10.2-dind
+        extraVolumeMounts:
+          - name: cache
+            mountPath: /var/lib/docker
+            subPath: docker
