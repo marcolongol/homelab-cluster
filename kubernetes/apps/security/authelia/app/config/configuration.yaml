@@ -178,13 +178,17 @@ identity_providers:
       grafana:
         id_token: [email, name, groups, preferred_username]
       # Dovecot only accepts tokens that carry this claim, so tokens of other clients can't open a mailbox.
-      roundcube:
+      mail:
         custom_claims:
           mailbox:
             attribute: email
     scopes:
       mailbox:
         claims: [mailbox]
+    lifespans:
+      custom:
+        mail_client:
+          refresh_token: 30d
     authorization_policies:
       mail_users:
         default_policy: deny
@@ -269,7 +273,7 @@ identity_providers:
         client_id: '{{ env "ROUNDCUBE_OIDC_CLIENT_ID" }}'
         client_secret: '{{ env "ROUNDCUBE_OIDC_CLIENT_HASHED_SECRET" }}'
         public: false
-        claims_policy: roundcube
+        claims_policy: mail
         authorization_policy: mail_users
         require_pkce: true
         pkce_challenge_method: S256
@@ -280,3 +284,19 @@ identity_providers:
         response_types: [code]
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: client_secret_post
+      - client_name: Thunderbird
+        client_id: thunderbird
+        public: true
+        claims_policy: mail
+        authorization_policy: mail_users
+        lifespan: mail_client
+        require_pkce: true
+        pkce_challenge_method: S256
+        pre_configured_consent_duration: 1y
+        # Thunderbird adds a random port, which is allowed for loopback addresses.
+        redirect_uris: ["http://127.0.0.1/"]
+        scopes: [openid, offline_access, mailbox]
+        grant_types: [authorization_code, refresh_token]
+        response_types: [code]
+        userinfo_signed_response_alg: none
+        token_endpoint_auth_method: none
