@@ -1,0 +1,127 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app roundcube
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.4.0
+  values:
+    controllers:
+      roundcube:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          init-db:
+            image:
+              repository: ghcr.io/home-operations/postgres-init
+              tag: 18.7
+            envFrom: &envFrom
+              - secretRef:
+                  name: roundcube-secret
+              - secretRef:
+                  name: roundcube-generated-secret
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 64Mi
+        containers:
+          app:
+            image:
+              repository: docker.io/roundcube/roundcubemail
+              tag: 1.7.7-apache-nonroot
+            envFrom: *envFrom
+            env:
+              ROUNDCUBEMAIL_DB_TYPE: pgsql
+              ROUNDCUBEMAIL_DEFAULT_HOST: ssl://mail.${SECRET_DOMAIN}
+              ROUNDCUBEMAIL_DEFAULT_PORT: "993"
+              ROUNDCUBEMAIL_SMTP_SERVER: ssl://mail.${SECRET_DOMAIN}
+              ROUNDCUBEMAIL_SMTP_PORT: "465"
+              ROUNDCUBEMAIL_USERNAME_DOMAIN: ${SECRET_DOMAIN}
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 33
+              runAsGroup: 33
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec: &probe
+                  tcpSocket:
+                    port: &port 8000
+                  periodSeconds: 5
+                  failureThreshold: 30
+              liveness: &running
+                enabled: true
+                custom: true
+                spec:
+                  <<: *probe
+                  periodSeconds: 30
+                  failureThreshold: 3
+              readiness: *running
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 33
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        controller: roundcube
+        ports:
+          http:
+            port: *port
+    persistence:
+      config:
+        type: configMap
+        name: roundcube-config
+        advancedMounts:
+          roundcube:
+            app:
+              - path: /var/roundcube/config/custom.php
+                subPath: custom.php
+                readOnly: true
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          roundcube:
+            app:
+              - path: /var/www/html
+                subPath: html
+              - path: /var/run/apache2
+                subPath: run
+              - path: /tmp
+                subPath: tmp
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: "Webmail"
+          gethomepage.dev/group: "Applications"
+          gethomepage.dev/icon: "roundcube.png"
+          gethomepage.dev/description: "Email"
+          gethomepage.dev/pod-selector: "app.kubernetes.io/name=roundcube"
+        hostnames: ["webmail.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+            sectionName: https
+        rules:
+          - backendRefs:
+              - name: *app
+                port: *port

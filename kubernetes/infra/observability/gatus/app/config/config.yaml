@@ -49,6 +49,11 @@ endpoints:
     url: http://paperless-app.default.svc.cluster.local:8000/accounts/login/
     interval: 1m
     conditions: *ok
+  - name: Roundcube
+    group: Apps
+    url: http://roundcube.default.svc.cluster.local:8000/
+    interval: 1m
+    conditions: ["[STATUS] == 200", "[BODY] == pat(*_token*)"]
   - name: Syncthing
     group: Apps
     url: http://syncthing-app.default.svc.cluster.local:8384/rest/noauth/health
@@ -109,6 +114,16 @@ endpoints:
     url: tcp://cloudnative-pg-immich-rw.cloudnative-pg.svc.cluster.local:5432
     interval: 1m
     conditions: *connected
+  - name: Mail (receiving)
+    group: Infrastructure
+    url: tcp://docker-mailserver-smtp.default.svc.cluster.local:25
+    interval: 1m
+    conditions: *connected
+  - name: Mail (mailboxes)
+    group: Infrastructure
+    url: tls://mail.${SECRET_DOMAIN}:993
+    interval: 1m
+    conditions: ["[CONNECTED] == true", "[CERTIFICATE_EXPIRATION] > 24h"]
   - name: External gateway
     group: Network
     url: https://auth.${SECRET_DOMAIN}/api/health

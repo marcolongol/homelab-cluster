@@ -108,6 +108,11 @@ access_control:
       subject:
         - "group:syncthing_users"
     - domain:
+        - "webmail.${SECRET_DOMAIN}"
+      policy: two_factor
+      subject:
+        - "group:mail_users"
+    - domain:
         - "paperless.${SECRET_DOMAIN}"
       policy: bypass
       resources:

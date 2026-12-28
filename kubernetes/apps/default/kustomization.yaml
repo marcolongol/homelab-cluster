@@ -16,5 +16,6 @@ resources:
   - ./freecad/ks.yaml
   - ./syncthing/ks.yaml
   - ./docker-mailserver/ks.yaml
+  - ./roundcube/ks.yaml
   - ./homepage/ks.yaml
   - ./immich/ks.yaml
