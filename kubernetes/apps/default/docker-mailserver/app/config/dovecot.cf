@@ -1,0 +1,7 @@
+auth_username_format = %{user | username | lower}
+
+oauth2 {
+  username_attribute = mailbox
+  # Accepts only addresses of our own domain.
+  username_validation_format = %{user | lower | regexp('^(.*)@${SECRET_DOMAIN}$', '\\1')}
+}

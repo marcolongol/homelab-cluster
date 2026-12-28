@@ -73,6 +73,8 @@ spec:
               LDAP_DOMAIN: ${SECRET_DOMAIN}
               POSTFIX_USERS_RESULT_ATTRIBUTE: uid
               POSTFIX_SENDERS_RESULT_ATTRIBUTE: uid
+              ENABLE_OAUTH2: "1"
+              OAUTH2_INTROSPECTION_URL: https://auth.${SECRET_DOMAIN}/api/oidc/userinfo
               DOVECOT_AUTH_BIND: "yes"
               DOVECOT_PASS_ATTRS: uid=user
               DOVECOT_USER_ATTRS: "=home=/var/mail/%{ldap:uid},=mail=maildir:~/Maildir"
@@ -162,6 +164,9 @@ spec:
         advancedMounts:
           docker-mailserver:
             app:
+              - path: /tmp/docker-mailserver/dovecot.cf
+                subPath: dovecot.cf
+                readOnly: true
               - path: /tmp/docker-mailserver/postfix-virtual.cf
                 subPath: postfix-virtual.cf
                 readOnly: true

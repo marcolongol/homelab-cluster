@@ -10,6 +10,7 @@ resources:
 configMapGenerator:
   - name: docker-mailserver-config
     files:
+      - ./config/dovecot.cf
       - ./config/postfix-virtual.cf
       - envoy.yaml=../../../security/authelia/app/config/envoy.yaml
 generatorOptions:

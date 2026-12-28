@@ -53,7 +53,10 @@ endpoints:
     group: Apps
     url: http://roundcube.default.svc.cluster.local:8000/
     interval: 1m
-    conditions: ["[STATUS] == 200", "[BODY] == pat(*_token*)"]
+    client:
+      ignore-redirect: true
+    # Healthy means a redirect to Authelia; with its database down, Roundcube answers 200.
+    conditions: ["[STATUS] == 302"]
   - name: Syncthing
     group: Apps
     url: http://syncthing-app.default.svc.cluster.local:8384/rest/noauth/health
