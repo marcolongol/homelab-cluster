@@ -48,6 +48,9 @@ spec:
               SSO_ONLY: "false"
               SSO_AUTHORITY: "https://auth.${SECRET_DOMAIN}"
               SSO_SCOPES: "openid email profile"
+              SMTP_HOST: smtp.resend.com
+              SMTP_USERNAME: resend
+              SMTP_FROM: "noreply@${SECRET_DOMAIN}"
             envFrom: *envFrom
             securityContext:
               allowPrivilegeEscalation: false
