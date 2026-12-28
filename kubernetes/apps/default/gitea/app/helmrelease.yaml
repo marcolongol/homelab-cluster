@@ -33,6 +33,10 @@ spec:
       name: gitea-secret
       valuesKey: GITEA_SECRET_KEY
       targetPath: gitea.config.security.SECRET_KEY
+    - kind: Secret
+      name: gitea-secret
+      valuesKey: GITEA_SMTP_PASSWORD
+      targetPath: gitea.config.mailer.PASSWD
   values:
     gitea:
       admin:
@@ -47,6 +51,14 @@ spec:
           ALLOW_ONLY_EXTERNAL_REGISTRATION: true
           ENABLE_PASSWORD_SIGNIN_FORM: false
           ENABLE_BASIC_AUTHENTICATION: false
+          ENABLE_NOTIFY_MAIL: true
+        mailer:
+          ENABLED: true
+          PROTOCOL: smtps
+          SMTP_ADDR: smtp.resend.com
+          SMTP_PORT: 465
+          USER: resend
+          FROM: "Gitea <noreply@${SECRET_DOMAIN}>"
         oauth2_client:
           ENABLE_AUTO_REGISTRATION: true
           ACCOUNT_LINKING: login
