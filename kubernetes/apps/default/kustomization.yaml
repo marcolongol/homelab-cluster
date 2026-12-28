@@ -15,5 +15,6 @@ resources:
   - ./orcaslicer/ks.yaml
   - ./freecad/ks.yaml
   - ./syncthing/ks.yaml
+  - ./docker-mailserver/ks.yaml
   - ./homepage/ks.yaml
   - ./immich/ks.yaml

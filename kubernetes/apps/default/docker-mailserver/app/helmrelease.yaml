@@ -1,0 +1,171 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app docker-mailserver
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.4.0
+  values:
+    controllers:
+      docker-mailserver:
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          ldap-tls:
+            image:
+              repository: mirror.gcr.io/envoyproxy/envoy
+              tag: v1.40.2
+            args:
+              [
+                "-c",
+                "/etc/envoy/envoy.yaml",
+                "--concurrency",
+                "1",
+                "--disable-hot-restart",
+                "-l",
+                "warning",
+              ]
+            restartPolicy: Always
+            resources:
+              requests:
+                cpu: 5m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 568
+              runAsGroup: 568
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+        containers:
+          app:
+            image:
+              repository: ghcr.io/docker-mailserver/docker-mailserver
+              tag: 18.1.2
+            envFrom:
+              - secretRef:
+                  name: docker-mailserver-secret
+            env:
+              TZ: ${TIMEZONE}
+              OVERRIDE_HOSTNAME: mail.${SECRET_DOMAIN}
+              ENABLE_UPDATE_CHECK: "0"
+              DOVECOT_INET_PROTOCOLS: ipv4
+              POSTFIX_INET_PROTOCOLS: ipv4
+              SPOOF_PROTECTION: "1"
+              SSL_TYPE: manual
+              SSL_CERT_PATH: /tls/tls.crt
+              SSL_KEY_PATH: /tls/tls.key
+              DEFAULT_RELAY_HOST: "[smtp.resend.com]:587"
+              RELAY_USER: resend
+              ACCOUNT_PROVISIONER: LDAP
+              LDAP_SERVER_HOST: ldap://127.0.0.1:3890
+              LDAP_DOMAIN: ${SECRET_DOMAIN}
+              POSTFIX_USERS_RESULT_ATTRIBUTE: uid
+              POSTFIX_SENDERS_RESULT_ATTRIBUTE: uid
+              DOVECOT_AUTH_BIND: "yes"
+              DOVECOT_PASS_ATTRS: uid=user
+              DOVECOT_USER_ATTRS: "=home=/var/mail/%{ldap:uid},=mail=maildir:~/Maildir"
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec: &probe
+                  tcpSocket:
+                    port: &imaps 993
+                  periodSeconds: 10
+                  failureThreshold: 30
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  <<: *probe
+                  failureThreshold: 6
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  <<: *probe
+                  failureThreshold: 3
+            resources:
+              requests:
+                cpu: 50m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+    defaultPodOptions:
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      smtp:
+        controller: *app
+        type: LoadBalancer
+        externalTrafficPolicy: Local
+        annotations:
+          lbipam.cilium.io/ips: "10.0.11.208"
+        ports:
+          smtp:
+            port: 25
+            primary: true
+      client:
+        controller: *app
+        type: LoadBalancer
+        annotations:
+          lbipam.cilium.io/ips: "10.0.11.207"
+          coredns.io/hostname: "mail.${SECRET_DOMAIN}"
+        ports:
+          submissions:
+            port: 465
+          imaps:
+            port: *imaps
+            primary: true
+    persistence:
+      data:
+        enabled: true
+        type: persistentVolumeClaim
+        existingClaim: *app
+        advancedMounts:
+          docker-mailserver:
+            app:
+              - path: /var/mail
+      state:
+        enabled: true
+        type: persistentVolumeClaim
+        existingClaim: docker-mailserver-state
+        advancedMounts:
+          docker-mailserver:
+            app:
+              - path: /var/mail-state
+      tls:
+        enabled: true
+        type: secret
+        name: docker-mailserver-tls
+        advancedMounts:
+          docker-mailserver:
+            app:
+              - path: /tls
+                readOnly: true
+      config:
+        enabled: true
+        type: configMap
+        name: docker-mailserver-config
+        advancedMounts:
+          docker-mailserver:
+            app:
+              - path: /tmp/docker-mailserver/postfix-virtual.cf
+                subPath: postfix-virtual.cf
+                readOnly: true
+            ldap-tls:
+              - path: /etc/envoy/envoy.yaml
+                subPath: envoy.yaml
+                readOnly: true
