@@ -10,7 +10,10 @@ resources:
 configMapGenerator:
   - name: docker-mailserver-config
     files:
+      - ./config/before.dovecot.sieve
       - ./config/dovecot.cf
+      - ./config/milter_headers.conf
+      - ./config/paperless-import.py
       - ./config/postfix-virtual.cf
       - envoy.yaml=../../../security/authelia/app/config/envoy.yaml
 generatorOptions:

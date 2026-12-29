@@ -63,6 +63,7 @@ spec:
               DOVECOT_INET_PROTOCOLS: ipv4
               POSTFIX_INET_PROTOCOLS: ipv4
               SPOOF_PROTECTION: "1"
+              POSTFIX_MESSAGE_SIZE_LIMIT: "45000000"
               SSL_TYPE: manual
               SSL_CERT_PATH: /tls/tls.crt
               SSL_KEY_PATH: /tls/tls.key
@@ -158,6 +159,25 @@ spec:
             app:
               - path: /tls
                 readOnly: true
+      paperless:
+        enabled: true
+        type: nfs
+        server: nas.${SECRET_DOMAIN}
+        path: "${CONFIG_NAS_DEFAULT_SHARE}/Apps/Paperless/incoming"
+        advancedMounts:
+          docker-mailserver:
+            app:
+              - path: /paperless/incoming
+      paperless-senders:
+        enabled: true
+        type: secret
+        name: docker-mailserver-paperless-secret
+        advancedMounts:
+          docker-mailserver:
+            app:
+              - path: /paperless/senders
+                subPath: senders
+                readOnly: true
       config:
         enabled: true
         type: configMap
@@ -165,11 +185,20 @@ spec:
         advancedMounts:
           docker-mailserver:
             app:
+              - path: /tmp/docker-mailserver/before.dovecot.sieve
+                subPath: before.dovecot.sieve
+                readOnly: true
               - path: /tmp/docker-mailserver/dovecot.cf
                 subPath: dovecot.cf
                 readOnly: true
               - path: /tmp/docker-mailserver/postfix-virtual.cf
                 subPath: postfix-virtual.cf
+                readOnly: true
+              - path: /tmp/docker-mailserver/rspamd/override.d/milter_headers.conf
+                subPath: milter_headers.conf
+                readOnly: true
+              - path: /tmp/docker-mailserver/sieve-pipe/paperless-import
+                subPath: paperless-import.py
                 readOnly: true
             ldap-tls:
               - path: /etc/envoy/envoy.yaml

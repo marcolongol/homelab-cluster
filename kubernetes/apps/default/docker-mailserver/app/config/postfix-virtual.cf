@@ -1,1 +1,2 @@
 postmaster@${SECRET_DOMAIN} lucas@${SECRET_DOMAIN}
+paperless@${SECRET_DOMAIN} lucas+paperless@${SECRET_DOMAIN}

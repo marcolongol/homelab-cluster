@@ -6,3 +6,14 @@ oauth2 {
   # Accepts only addresses of our own domain.
   username_validation_format = %{user | lower | regexp('^(.*)@${SECRET_DOMAIN}$', '\\1')}
 }
+
+sieve_extensions {
+  vnd.dovecot.execute = yes
+}
+sieve_execute_bin_dir = /usr/lib/dovecot/sieve-pipe
+sieve_execute_exec_timeout = 60s
+
+# The Paperless import reads a whole message into memory.
+service lmtp {
+  vsz_limit = 1G
+}
