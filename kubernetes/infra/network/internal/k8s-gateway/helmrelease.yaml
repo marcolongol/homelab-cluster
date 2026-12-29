@@ -51,8 +51,12 @@ spec:
               apex k8s-gateway.network
               ttl 1
               resources Service HTTPRoute
+              fallthrough
           - name: forward
-            parameters: . /etc/resolv.conf
+            # TLS, because the router sends plain DNS for this domain back here.
+            parameters: . tls://1.1.1.1 tls://1.0.0.1
+            configBlock: |-
+              tls_servername cloudflare-dns.com
           - name: loop
           - name: reload
           - name: loadbalance
