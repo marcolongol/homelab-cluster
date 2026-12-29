@@ -14,6 +14,7 @@ resources:
   - ./gitea/ks.yaml
   - ./orcaslicer/ks.yaml
   - ./freecad/ks.yaml
+  - ./stirling-pdf/ks.yaml
   - ./syncthing/ks.yaml
   - ./docker-mailserver/ks.yaml
   - ./roundcube/ks.yaml

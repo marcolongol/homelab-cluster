@@ -57,6 +57,11 @@ endpoints:
       ignore-redirect: true
     # Healthy means a redirect to Authelia; with its database down, Roundcube answers 200.
     conditions: ["[STATUS] == 302"]
+  - name: Stirling PDF
+    group: Apps
+    url: http://stirling-pdf.default.svc.cluster.local:8080/api/v1/info/status
+    interval: 1m
+    conditions: *ok
   - name: Syncthing
     group: Apps
     url: http://syncthing-app.default.svc.cluster.local:8384/rest/noauth/health
