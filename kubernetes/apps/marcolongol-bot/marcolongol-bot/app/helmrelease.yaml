@@ -10,8 +10,10 @@ spec:
     kind: OCIRepository
     spec:
       url: oci://ghcr.io/marcolongol/charts/marcolongol-bot
+      # Our own chart: every release deploys on its own, without a commit here
+      interval: 1m
       ref:
-        tag: 0.0.1
+        semver: ">=0.0.1"
   values:
     existingSecret: marcolongol-bot-secret
     # Schedules and chart days follow this time zone
