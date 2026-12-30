@@ -56,7 +56,7 @@ All three are control-plane nodes and also run workloads. The NVMe drives hold C
 |  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/orcaslicer.png" width="24" height="24" alt="">   | [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer)          | 3D printing slicer, in the browser                  |
 |    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/freecad.svg" width="24" height="24" alt="">    | [FreeCAD](https://www.freecad.org/)                             | CAD modeling, in the browser                        |
 | <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/stirling-pdf.svg" width="24" height="24" alt="">  | [Stirling PDF](https://github.com/Stirling-Tools/Stirling-PDF)  | PDF editor, in the browser                          |
-|     <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/webex.svg" width="24" height="24" alt="">     | [Sprint bot](https://github.com/marcolongol/marcolongol-bot)    | Webex bot that posts Jira sprint burndowns          |
+|     <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/webex.svg" width="24" height="24" alt="">     | [Team bot](https://github.com/marcolongol/marcolongol-bot)      | Webex bot that helps teams track their work         |
 |   <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/homepage.png" width="24" height="24" alt="">    | [Homepage](https://gethomepage.dev/)                            | Dashboard for all of the above                      |
 
 ## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f331/512.gif" alt="🌱" width="22" height="22"> Platform
