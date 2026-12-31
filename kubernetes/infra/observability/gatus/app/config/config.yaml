@@ -1,4 +1,5 @@
 ---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/david-driscoll/home-operations/65087cf3234f6309b55eacca2453b39bb51c491d/schemas/gatus.schema.json
 metrics: true
 storage:
   type: sqlite
@@ -137,11 +138,15 @@ endpoints:
     url: https://auth.${SECRET_DOMAIN}/api/health
     interval: 1m
     conditions: &gateway ["[STATUS] == 200", "[CERTIFICATE_EXPIRATION] > 24h"]
+    headers:
+      Connection: close
   - name: Internal gateway
     group: Network
     url: https://grafana.${SECRET_DOMAIN}/api/health
     interval: 1m
     conditions: *gateway
+    headers:
+      Connection: close
   - name: Internet (Cloudflare)
     group: Network
     url: icmp://1.1.1.1
